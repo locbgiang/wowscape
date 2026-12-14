@@ -1,0 +1,49 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.29, 0.17, 0.09, 1)
+
+[sub_resource type="StandardMaterial3D" id="Canvas"]
+albedo_color = Color(0.7, 0.28, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="Cream"]
+albedo_color = Color(0.84, 0.77, 0.59, 1)
+
+[sub_resource type="BoxMesh" id="Post"]
+material = SubResource("Wood")
+size = Vector3(0.13, 2.1, 0.13)
+
+[sub_resource type="BoxMesh" id="Stripe"]
+material = SubResource("Canvas")
+size = Vector3(1.0, 0.14, 1.9)
+
+[node name="Stall" type="Node3D"]
+
+[node name="PostFrontLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.35, 1.05, 0.8)
+mesh = SubResource("Post")
+
+[node name="PostFrontRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.35, 1.05, 0.8)
+mesh = SubResource("Post")
+
+[node name="PostBackLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.35, 1.05, -0.8)
+mesh = SubResource("Post")
+
+[node name="PostBackRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.35, 1.05, -0.8)
+mesh = SubResource("Post")
+
+[node name="RoofLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1, 2.15, 0)
+mesh = SubResource("Stripe")
+
+[node name="RoofCenter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.15, 0)
+material_override = SubResource("Cream")
+mesh = SubResource("Stripe")
+
+[node name="RoofRight" type="MeshInstance3D" parent="."]
+position = Vector3(1, 2.15, 0)
+mesh = SubResource("Stripe")

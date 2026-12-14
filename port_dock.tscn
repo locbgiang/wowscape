@@ -1,0 +1,118 @@
+[gd_scene load_steps=13 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.42, 0.28, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="DarkWood"]
+albedo_color = Color(0.24, 0.15, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="Sail"]
+albedo_color = Color(0.86, 0.82, 0.68, 1)
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="RampMesh"]
+material = SubResource("Wood")
+size = Vector3(3.2, 0.16, 2.4)
+
+[sub_resource type="BoxShape3D" id="RampShape"]
+size = Vector3(3.2, 0.16, 2.4)
+
+[sub_resource type="BoxMesh" id="DeckMesh"]
+material = SubResource("Wood")
+size = Vector3(7, 0.18, 2.4)
+
+[sub_resource type="BoxShape3D" id="DeckShape"]
+size = Vector3(7, 0.18, 2.4)
+
+[sub_resource type="BoxMesh" id="RailMesh"]
+material = SubResource("DarkWood")
+size = Vector3(7, 0.12, 0.12)
+
+[sub_resource type="BoxShape3D" id="RailShape"]
+size = Vector3(7, 1.1, 0.12)
+
+[sub_resource type="BoxMesh" id="PostMesh"]
+material = SubResource("DarkWood")
+size = Vector3(0.18, 1.4, 0.18)
+
+[sub_resource type="CylinderMesh" id="HullMesh"]
+material = SubResource("DarkWood")
+top_radius = 1.0
+bottom_radius = 0.65
+height = 0.65
+radial_segments = 8
+
+[sub_resource type="QuadMesh" id="SailMesh"]
+material = SubResource("Sail")
+size = Vector2(1.1, 1.35)
+
+[node name="Dock" type="Node3D"]
+
+[node name="Ramp" type="StaticBody3D" parent="."]
+position = Vector3(1.5, 0.04, 0)
+rotation_degrees = Vector3(0, 0, 5.7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp"]
+mesh = SubResource("RampMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Ramp"]
+shape = SubResource("RampShape")
+
+[node name="Deck" type="StaticBody3D" parent="."]
+position = Vector3(6.5, 0.16, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Deck"]
+mesh = SubResource("DeckMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Deck"]
+shape = SubResource("DeckShape")
+
+[node name="RailNorth" type="MeshInstance3D" parent="."]
+position = Vector3(6.5, 1.0, -1.12)
+mesh = SubResource("RailMesh")
+
+[node name="RailSouth" type="MeshInstance3D" parent="."]
+position = Vector3(6.5, 1.0, 1.12)
+mesh = SubResource("RailMesh")
+
+[node name="RailCollisions" type="StaticBody3D" parent="."]
+
+[node name="North" type="CollisionShape3D" parent="RailCollisions"]
+position = Vector3(6.5, 0.55, -1.12)
+shape = SubResource("RailShape")
+
+[node name="South" type="CollisionShape3D" parent="RailCollisions"]
+position = Vector3(6.5, 0.55, 1.12)
+shape = SubResource("RailShape")
+
+[node name="PostNorthStart" type="MeshInstance3D" parent="."]
+position = Vector3(3.2, 0.55, -1.12)
+mesh = SubResource("PostMesh")
+
+[node name="PostNorthEnd" type="MeshInstance3D" parent="."]
+position = Vector3(9.8, 0.55, -1.12)
+mesh = SubResource("PostMesh")
+
+[node name="PostSouthStart" type="MeshInstance3D" parent="."]
+position = Vector3(3.2, 0.55, 1.12)
+mesh = SubResource("PostMesh")
+
+[node name="PostSouthEnd" type="MeshInstance3D" parent="."]
+position = Vector3(9.8, 0.55, 1.12)
+mesh = SubResource("PostMesh")
+
+[node name="Boat" type="Node3D" parent="."]
+position = Vector3(7, 0.2, 2.5)
+
+[node name="Hull" type="MeshInstance3D" parent="Boat"]
+scale = Vector3(1.8, 1, 0.7)
+mesh = SubResource("HullMesh")
+
+[node name="Mast" type="MeshInstance3D" parent="Boat"]
+position = Vector3(0, 1.15, 0)
+scale = Vector3(0.7, 1.7, 0.7)
+mesh = SubResource("PostMesh")
+
+[node name="Sail" type="MeshInstance3D" parent="Boat"]
+position = Vector3(0.55, 1.6, 0)
+mesh = SubResource("SailMesh")

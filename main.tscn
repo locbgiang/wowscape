@@ -1,0 +1,879 @@
+[gd_scene load_steps=50 format=3]
+
+[ext_resource type="Script" path="res://player.gd" id="1_player"]
+[ext_resource type="Script" path="res://tree.gd" id="2_tree"]
+[ext_resource type="PackedScene" path="res://goblin.tscn" id="3_goblin"]
+[ext_resource type="PackedScene" path="res://port_house.tscn" id="4_house"]
+[ext_resource type="PackedScene" path="res://port_stall.tscn" id="5_stall"]
+[ext_resource type="PackedScene" path="res://port_dock.tscn" id="6_dock"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.23, 0.46, 0.7, 1)
+sky_horizon_color = Color(0.7, 0.8, 0.86, 1)
+ground_bottom_color = Color(0.22, 0.24, 0.19, 1)
+ground_horizon_color = Color(0.65, 0.7, 0.67, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.75, 0.84, 0.96, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="GrassMaterial"]
+albedo_color = Color(0.28, 0.46, 0.21, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="SandMaterial"]
+albedo_color = Color(0.57, 0.51, 0.34, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="WaterMaterial"]
+transparency = 1
+albedo_color = Color(0.08, 0.46, 0.62, 0.55)
+roughness = 0.2
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="PlayerMaterial"]
+albedo_color = Color(0.72, 0.38, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="LandMesh"]
+material = SubResource("GrassMaterial")
+size = Vector3(18, 1, 24)
+
+[sub_resource type="BoxShape3D" id="LandShape"]
+size = Vector3(18, 1, 24)
+
+[sub_resource type="BoxMesh" id="BedMesh"]
+material = SubResource("SandMaterial")
+size = Vector3(20, 1, 24)
+
+[sub_resource type="BoxShape3D" id="BedShape"]
+size = Vector3(20, 1, 24)
+
+[sub_resource type="BoxMesh" id="WaterMesh"]
+material = SubResource("WaterMaterial")
+size = Vector3(20, 0.05, 24)
+
+[sub_resource type="BoxShape3D" id="WaterShape"]
+size = Vector3(20, 4.3, 24)
+
+[sub_resource type="CapsuleShape3D" id="PlayerShape"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="PlayerMesh"]
+material = SubResource("PlayerMaterial")
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="SideWallShape"]
+size = Vector3(1, 12, 24)
+
+[sub_resource type="BoxShape3D" id="EndWallShape"]
+size = Vector3(39, 12, 1)
+
+[sub_resource type="BoxMesh" id="FacingMesh"]
+size = Vector3(0.25, 0.2, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="BarkMaterial"]
+albedo_color = Color(0.32, 0.19, 0.09, 1)
+
+[sub_resource type="StandardMaterial3D" id="LeafMaterial"]
+albedo_color = Color(0.12, 0.37, 0.12, 1)
+
+[sub_resource type="CylinderMesh" id="TrunkMesh"]
+material = SubResource("BarkMaterial")
+top_radius = 0.32
+bottom_radius = 0.48
+height = 2.5
+
+[sub_resource type="SphereMesh" id="FoliageMesh"]
+material = SubResource("LeafMaterial")
+radius = 1.45
+height = 2.9
+
+[sub_resource type="CylinderMesh" id="StumpMesh"]
+material = SubResource("BarkMaterial")
+top_radius = 0.4
+bottom_radius = 0.48
+height = 0.45
+
+[sub_resource type="CylinderShape3D" id="TreeShape"]
+radius = 0.48
+height = 2.5
+
+[sub_resource type="CylinderShape3D" id="StumpShape"]
+radius = 0.48
+height = 0.45
+
+[sub_resource type="StandardMaterial3D" id="ChestMaterial"]
+albedo_color = Color(0.52, 0.31, 0.11, 1)
+
+[sub_resource type="BoxMesh" id="ChestMesh"]
+material = SubResource("ChestMaterial")
+size = Vector3(1.5, 1.1, 0.9)
+
+[sub_resource type="BoxShape3D" id="ChestShape"]
+size = Vector3(1.5, 1.1, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="FishingMaterial"]
+albedo_color = Color(0.72, 0.9, 0.96, 1)
+
+[sub_resource type="SphereMesh" id="FishingMesh"]
+material = SubResource("FishingMaterial")
+radius = 0.65
+height = 0.35
+
+[sub_resource type="SphereShape3D" id="FishingShape"]
+radius = 0.65
+
+[sub_resource type="StandardMaterial3D" id="RoadMaterial"]
+albedo_color = Color(0.56, 0.5, 0.37, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="TownRoadMesh"]
+material = SubResource("RoadMaterial")
+size = Vector3(14, 0.03, 2.2)
+
+[sub_resource type="BoxMesh" id="DockRoadMesh"]
+material = SubResource("RoadMaterial")
+size = Vector3(2.2, 0.035, 8)
+
+[sub_resource type="BoxMesh" id="LampPostMesh"]
+material = SubResource("BarkMaterial")
+size = Vector3(0.16, 2.3, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="LanternMaterial"]
+albedo_color = Color(1, 0.74, 0.3, 1)
+emission_enabled = true
+emission = Color(0.85, 0.39, 0.08, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="LanternMesh"]
+material = SubResource("LanternMaterial")
+size = Vector3(0.3, 0.38, 0.3)
+
+[sub_resource type="StyleBoxFlat" id="InterfacePanel"]
+bg_color = Color(0.13, 0.105, 0.075, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.4, 0.31, 0.18, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="TabSelected"]
+bg_color = Color(0.35, 0.25, 0.14, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_color = Color(0.76, 0.61, 0.32, 1)
+content_margin_left = 7.0
+content_margin_top = 7.0
+content_margin_right = 7.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="TabUnselected"]
+bg_color = Color(0.17, 0.14, 0.105, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.35, 0.28, 0.19, 1)
+content_margin_left = 7.0
+content_margin_top = 7.0
+content_margin_right = 7.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="ItemNormal"]
+bg_color = Color(0.22, 0.185, 0.135, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.32, 0.21, 1)
+content_margin_left = 5.0
+content_margin_top = 4.0
+content_margin_right = 5.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="ItemHover"]
+bg_color = Color(0.38, 0.30, 0.19, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.61, 0.32, 1)
+content_margin_left = 5.0
+content_margin_top = 4.0
+content_margin_right = 5.0
+content_margin_bottom = 4.0
+
+[sub_resource type="Theme" id="InterfaceTheme"]
+default_font_size = 14
+Button/colors/font_color = Color(0.91, 0.84, 0.68, 1)
+Button/colors/font_disabled_color = Color(0.55, 0.49, 0.39, 1)
+Button/styles/normal = SubResource("ItemNormal")
+Button/styles/hover = SubResource("ItemHover")
+Button/styles/pressed = SubResource("TabSelected")
+Button/styles/disabled = SubResource("ItemNormal")
+Label/colors/font_color = Color(0.91, 0.84, 0.68, 1)
+
+[node name="World" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+shadow_enabled = true
+
+[node name="Land" type="StaticBody3D" parent="."]
+position = Vector3(-7, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Land"]
+mesh = SubResource("LandMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Land"]
+shape = SubResource("LandShape")
+
+[node name="PoolBed" type="StaticBody3D" parent="."]
+position = Vector3(12, -4.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="PoolBed"]
+mesh = SubResource("BedMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="PoolBed"]
+shape = SubResource("BedShape")
+
+[node name="Boundaries" type="StaticBody3D" parent="."]
+
+[node name="West" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(-16.5, 1, 0)
+shape = SubResource("SideWallShape")
+
+[node name="East" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(22.5, 1, 0)
+shape = SubResource("SideWallShape")
+
+[node name="North" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(3, 1, -12.5)
+shape = SubResource("EndWallShape")
+
+[node name="South" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(3, 1, 12.5)
+shape = SubResource("EndWallShape")
+
+[node name="Water" type="Area3D" parent="."]
+position = Vector3(12, -2, 0)
+collision_layer = 0
+collision_mask = 1
+
+[node name="Collision" type="CollisionShape3D" parent="Water"]
+shape = SubResource("WaterShape")
+
+[node name="Surface" type="MeshInstance3D" parent="Water"]
+position = Vector3(0, 2.15, 0)
+mesh = SubResource("WaterMesh")
+
+[node name="TownRoad" type="MeshInstance3D" parent="."]
+position = Vector3(-7.3, 0.015, -1.5)
+mesh = SubResource("TownRoadMesh")
+
+[node name="DockRoad" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2, 0.018, -5)
+mesh = SubResource("DockRoadMesh")
+
+[node name="HouseWest" parent="." instance=ExtResource("4_house")]
+position = Vector3(-14, 0, -2)
+
+[node name="HouseNorth" parent="." instance=ExtResource("4_house")]
+position = Vector3(-8, 0, -9.7)
+
+[node name="Dock" parent="." instance=ExtResource("6_dock")]
+position = Vector3(0, 0, -8)
+
+[node name="HarborSign" type="Label3D" parent="."]
+position = Vector3(0.4, 1.4, -8)
+billboard = 1
+text = "HARBOR"
+font_size = 30
+outline_size = 8
+
+[node name="LampWest" type="Node3D" parent="."]
+position = Vector3(-11.8, 0, 0.2)
+
+[node name="Post" type="MeshInstance3D" parent="LampWest"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("LampPostMesh")
+
+[node name="Lantern" type="MeshInstance3D" parent="LampWest"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("LanternMesh")
+
+[node name="Light" type="OmniLight3D" parent="LampWest"]
+position = Vector3(0, 2.35, 0)
+light_color = Color(1, 0.65, 0.3, 1)
+light_energy = 0.65
+omni_range = 4.0
+
+[node name="LampEast" type="Node3D" parent="."]
+position = Vector3(-3.2, 0, -3.4)
+
+[node name="Post" type="MeshInstance3D" parent="LampEast"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("LampPostMesh")
+
+[node name="Lantern" type="MeshInstance3D" parent="LampEast"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("LanternMesh")
+
+[node name="Light" type="OmniLight3D" parent="LampEast"]
+position = Vector3(0, 2.35, 0)
+light_color = Color(1, 0.65, 0.3, 1)
+light_energy = 0.65
+omni_range = 4.0
+
+[node name="FishingSpot" type="Area3D" parent="." groups=["fishing_spots"]]
+position = Vector3(3.2, 0.25, 3)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="FishingSpot"]
+shape = SubResource("FishingShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="FishingSpot"]
+mesh = SubResource("FishingMesh")
+
+[node name="Sign" type="Label3D" parent="FishingSpot"]
+position = Vector3(0, 1.0, 0)
+billboard = 1
+text = "FISH"
+font_size = 36
+outline_size = 8
+
+[node name="FishingSpot2" type="Area3D" parent="." groups=["fishing_spots"]]
+position = Vector3(3.2, 0.25, -5)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="FishingSpot2"]
+shape = SubResource("FishingShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="FishingSpot2"]
+mesh = SubResource("FishingMesh")
+
+[node name="Sign" type="Label3D" parent="FishingSpot2"]
+position = Vector3(0, 1.0, 0)
+billboard = 1
+text = "FISH"
+font_size = 36
+outline_size = 8
+
+[node name="Tree" type="StaticBody3D" parent="."]
+position = Vector3(-5, 0, -5)
+script = ExtResource("2_tree")
+
+[node name="Collision" type="CollisionShape3D" parent="Tree"]
+position = Vector3(0, 1.25, 0)
+shape = SubResource("TreeShape")
+
+[node name="StumpCollision" type="CollisionShape3D" parent="Tree"]
+position = Vector3(0, 0.225, 0)
+shape = SubResource("StumpShape")
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Foliage" type="MeshInstance3D" parent="Tree"]
+position = Vector3(0, 3.0, 0)
+mesh = SubResource("FoliageMesh")
+
+[node name="Stump" type="MeshInstance3D" parent="Tree"]
+visible = false
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("StumpMesh")
+
+[node name="Tree2" type="StaticBody3D" parent="."]
+position = Vector3(-14, 0, -8)
+script = ExtResource("2_tree")
+
+[node name="Collision" type="CollisionShape3D" parent="Tree2"]
+position = Vector3(0, 1.25, 0)
+shape = SubResource("TreeShape")
+
+[node name="StumpCollision" type="CollisionShape3D" parent="Tree2"]
+position = Vector3(0, 0.225, 0)
+shape = SubResource("StumpShape")
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree2"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Foliage" type="MeshInstance3D" parent="Tree2"]
+position = Vector3(0, 3.0, 0)
+mesh = SubResource("FoliageMesh")
+
+[node name="Stump" type="MeshInstance3D" parent="Tree2"]
+visible = false
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("StumpMesh")
+
+[node name="Tree3" type="StaticBody3D" parent="."]
+position = Vector3(-14, 0, 1)
+script = ExtResource("2_tree")
+
+[node name="Collision" type="CollisionShape3D" parent="Tree3"]
+position = Vector3(0, 1.25, 0)
+shape = SubResource("TreeShape")
+
+[node name="StumpCollision" type="CollisionShape3D" parent="Tree3"]
+position = Vector3(0, 0.225, 0)
+shape = SubResource("StumpShape")
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree3"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Foliage" type="MeshInstance3D" parent="Tree3"]
+position = Vector3(0, 3.0, 0)
+mesh = SubResource("FoliageMesh")
+
+[node name="Stump" type="MeshInstance3D" parent="Tree3"]
+visible = false
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("StumpMesh")
+
+[node name="BankChest" type="StaticBody3D" parent="."]
+position = Vector3(-10, 0, -2)
+
+[node name="Collision" type="CollisionShape3D" parent="BankChest"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("ChestShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="BankChest"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ChestMesh")
+
+[node name="Stall" parent="BankChest" instance=ExtResource("5_stall")]
+
+[node name="Sign" type="Label3D" parent="BankChest"]
+position = Vector3(0, 2.8, 0)
+billboard = 1
+text = "BANK"
+font_size = 36
+outline_size = 8
+
+[node name="Goblin" parent="." instance=ExtResource("3_goblin")]
+position = Vector3(-10, 0, 5)
+
+[node name="Goblin2" parent="." instance=ExtResource("3_goblin")]
+position = Vector3(-14, 0, 9)
+
+[node name="Goblin3" parent="." instance=ExtResource("3_goblin")]
+position = Vector3(-6, 0, 9)
+
+[node name="Shop" type="StaticBody3D" parent="."]
+position = Vector3(-1, 0, -1)
+
+[node name="Collision" type="CollisionShape3D" parent="Shop"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("ChestShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Shop"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ChestMesh")
+
+[node name="Stall" parent="Shop" instance=ExtResource("5_stall")]
+
+[node name="Sign" type="Label3D" parent="Shop"]
+position = Vector3(0, 2.8, 0)
+billboard = 1
+text = "SHOP"
+font_size = 36
+outline_size = 8
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(-5, 0.05, 0)
+script = ExtResource("1_player")
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("PlayerShape")
+
+[node name="Model" type="Node3D" parent="Player"]
+
+[node name="Body" type="MeshInstance3D" parent="Player/Model"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("PlayerMesh")
+
+[node name="Facing" type="MeshInstance3D" parent="Player/Model"]
+position = Vector3(0, 1.25, 0.4)
+mesh = SubResource("FacingMesh")
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+position = Vector3(0, 1.3, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
+rotation = Vector3(-0.2, 0, 0)
+spring_length = 5.0
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
+current = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="SideBackdrop" type="ColorRect" parent="HUD"]
+anchors_preset = 15
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -428.0
+grow_horizontal = 0
+grow_vertical = 2
+color = Color(0.075, 0.06, 0.045, 1)
+
+[node name="MinimapPanel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -410.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = 198.0
+grow_horizontal = 0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/MinimapPanel"]
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="HUD/MinimapPanel/VBox"]
+theme_override_font_sizes/font_size = 12
+text = "LOCAL MAP  |  NORTH UP"
+horizontal_alignment = 1
+
+[node name="Center" type="CenterContainer" parent="HUD/MinimapPanel/VBox"]
+size_flags_vertical = 3
+
+[node name="Map" type="Control" parent="HUD/MinimapPanel/VBox/Center"]
+custom_minimum_size = Vector2(150, 150)
+mouse_filter = 2
+
+[node name="View" type="SubViewportContainer" parent="HUD/MinimapPanel/VBox/Center/Map"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="HUD/MinimapPanel/VBox/Center/Map/View"]
+handle_input_locally = false
+size = Vector2i(150, 150)
+render_target_update_mode = 4
+
+[node name="Camera3D" type="Camera3D" parent="HUD/MinimapPanel/VBox/Center/Map/View/Viewport"]
+rotation_degrees = Vector3(-90, 0, 0)
+projection = 1
+size = 32.0
+current = true
+
+[node name="Marker" type="ColorRect" parent="HUD/MinimapPanel/VBox/Center/Map"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.9, 0.3, 1)
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 320.0
+offset_bottom = 130.0
+
+[node name="Margin" type="MarginContainer" parent="HUD/Panel"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Panel/Margin"]
+
+[node name="Title" type="Label" parent="HUD/Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 18
+text = "WOWSCAPE"
+
+[node name="Controls" type="Label" parent="HUD/Panel/Margin/VBox"]
+text = "WASD move  |  Space jump\nQ / E or middle-drag: rotate"
+
+[node name="Status" type="Label" parent="HUD/Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(0.53, 0.87, 0.75, 1)
+text = "ON LAND"
+
+[node name="Health" type="Label" parent="HUD/Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(1, 0.55, 0.48, 1)
+text = "Health: 10 / 10"
+
+[node name="Message" type="Label" parent="HUD/Panel/Margin/VBox"]
+text = "Find a tree and click its trunk."
+autowrap_mode = 2
+custom_minimum_size = Vector2(250, 0)
+
+[node name="SaveStatus" type="Label" parent="HUD/Panel/Margin/VBox"]
+text = "Progress saves automatically."
+autowrap_mode = 2
+custom_minimum_size = Vector2(250, 0)
+
+[node name="BankPanel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -410.0
+offset_top = -440.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Margin" type="MarginContainer" parent="HUD/BankPanel"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HUD/BankPanel/Margin"]
+
+[node name="Title" type="Label" parent="HUD/BankPanel/Margin/VBox"]
+theme_override_font_sizes/font_size = 20
+text = "BANK CHEST"
+
+[node name="BankBalance" type="Label" parent="HUD/BankPanel/Margin/VBox"]
+text = "Bank: 0 logs\nInventory: 1 / 28 slots"
+
+[node name="Deposit" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Deposit all items"
+
+[node name="Withdraw" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw logs (fill inventory)"
+
+[node name="WithdrawRaw" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw raw fish"
+
+[node name="WithdrawCooked" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw cooked fish"
+
+[node name="WithdrawCoins" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw coins"
+
+[node name="WithdrawSword" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw bronze swords"
+
+[node name="WithdrawNet" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw fishing nets"
+
+[node name="Close" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Close bank"
+
+[node name="InventoryPanel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -410.0
+offset_top = -440.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Tabs" type="TabContainer" parent="HUD/InventoryPanel"]
+theme_override_font_sizes/font_size = 12
+theme_override_styles/panel = SubResource("InterfacePanel")
+theme_override_styles/tab_selected = SubResource("TabSelected")
+theme_override_styles/tab_unselected = SubResource("TabUnselected")
+theme_override_styles/tab_hovered = SubResource("ItemHover")
+theme_override_colors/font_selected_color = Color(1, 0.88, 0.52, 1)
+theme_override_colors/font_unselected_color = Color(0.77, 0.7, 0.57, 1)
+tab_alignment = 1
+
+[node name="Combat Options" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Combat Options"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="HUD/InventoryPanel/Tabs/Combat Options/VBox"]
+theme_override_font_sizes/font_size = 18
+text = "COMBAT OPTIONS"
+
+[node name="Weapon" type="Label" parent="HUD/InventoryPanel/Tabs/Combat Options/VBox"]
+text = "Weapon: unarmed"
+
+[node name="Info" type="Label" parent="HUD/InventoryPanel/Tabs/Combat Options/VBox"]
+text = "Click a nearby enemy to attack.\nAttacks repeat while you stand still.\nMoving or jumping stops your attacks."
+autowrap_mode = 2
+
+[node name="Skills" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Skills"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="HUD/InventoryPanel/Tabs/Skills/VBox"]
+theme_override_font_sizes/font_size = 18
+text = "SKILLS"
+
+[node name="Attack" type="Label" parent="HUD/InventoryPanel/Tabs/Skills/VBox"]
+text = "Attack: level 1  |  0 XP"
+
+[node name="Defence" type="Label" parent="HUD/InventoryPanel/Tabs/Skills/VBox"]
+text = "Defence: level 1  |  0 XP"
+
+[node name="Woodcutting" type="Label" parent="HUD/InventoryPanel/Tabs/Skills/VBox"]
+text = "Woodcutting: level 1  |  0 XP"
+
+[node name="Firemaking" type="Label" parent="HUD/InventoryPanel/Tabs/Skills/VBox"]
+text = "Firemaking: level 1  |  0 XP"
+
+[node name="Fishing" type="Label" parent="HUD/InventoryPanel/Tabs/Skills/VBox"]
+text = "Fishing: level 1  |  0 XP"
+
+[node name="Cooking" type="Label" parent="HUD/InventoryPanel/Tabs/Skills/VBox"]
+text = "Cooking: level 1  |  0 XP"
+
+[node name="Quests" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Quests"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="HUD/InventoryPanel/Tabs/Quests/VBox"]
+theme_override_font_sizes/font_size = 18
+text = "QUEST JOURNAL"
+
+[node name="Empty" type="Label" parent="HUD/InventoryPanel/Tabs/Quests/VBox"]
+text = "No quests available yet."
+
+[node name="Bag" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Bag"]
+theme_override_constants/separation = 6
+
+[node name="Inventory" type="Label" parent="HUD/InventoryPanel/Tabs/Bag/VBox"]
+text = "Inventory: 1 / 28  |  0 coins"
+
+[node name="Grid" type="GridContainer" parent="HUD/InventoryPanel/Tabs/Bag/VBox"]
+size_flags_horizontal = 4
+columns = 4
+
+[node name="DropLogs" type="Button" parent="HUD/InventoryPanel/Tabs/Bag/VBox"]
+text = "Drop all logs"
+disabled = true
+
+[node name="Equipment" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Equipment"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="HUD/InventoryPanel/Tabs/Equipment/VBox"]
+theme_override_font_sizes/font_size = 18
+text = "EQUIPMENT"
+
+[node name="Hint" type="Label" parent="HUD/InventoryPanel/Tabs/Equipment/VBox"]
+text = "Click your equipped weapon to unequip it."
+autowrap_mode = 2
+
+[node name="Weapon" type="Button" parent="HUD/InventoryPanel/Tabs/Equipment/VBox"]
+text = "Weapon: unarmed"
+disabled = true
+
+[node name="ShopPanel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -410.0
+offset_top = -440.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Margin" type="MarginContainer" parent="HUD/ShopPanel"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HUD/ShopPanel/Margin"]
+
+[node name="Title" type="Label" parent="HUD/ShopPanel/Margin/VBox"]
+theme_override_font_sizes/font_size = 20
+text = "ADVENTURER SHOP"
+
+[node name="Balance" type="Label" parent="HUD/ShopPanel/Margin/VBox"]
+text = "Coins: 0"
+
+[node name="Sword" type="Button" parent="HUD/ShopPanel/Margin/VBox"]
+text = "Bronze sword - 10 coins"
+
+[node name="Net" type="Button" parent="HUD/ShopPanel/Margin/VBox"]
+text = "Fishing net - 5 coins"
+
+[node name="Close" type="Button" parent="HUD/ShopPanel/Margin/VBox"]
+text = "Close shop"
+
