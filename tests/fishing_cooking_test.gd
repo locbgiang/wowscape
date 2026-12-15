@@ -25,7 +25,7 @@ func _run() -> void:
 	player._start_fishing()
 	if not _check(not player.fishing, "Fishing should require proximity"):
 		return
-	player.global_position = Vector3(1, 0.05, 3)
+	player.global_position = Vector3(-13, 0.05, 11)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player.camera.look_at(world.get_node("FishingSpot").global_position)
@@ -41,7 +41,7 @@ func _run() -> void:
 	Input.action_release("move_left")
 	if not _check(not player.fishing, "Movement should cancel fishing"):
 		return
-	player.global_position = Vector3(1, 0.05, 3)
+	player.global_position = Vector3(-13, 0.05, 11)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._add_logs(1)
@@ -61,7 +61,7 @@ func _run() -> void:
 	player._cook_fish(fire)
 	if not _check(player.inventory_slots[raw_slot] == "raw_fish" and player.cooking_xp == 0, "A distant fire must not cook fish"):
 		return
-	player.global_position = Vector3(1, 0.05, 3)
+	player.global_position = Vector3(-13, 0.05, 11)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player.camera.look_at(fire.global_position + Vector3(0, 0.5, 0))
@@ -87,7 +87,7 @@ func _run() -> void:
 		return
 	player._close_bank()
 	player._add_logs(25)
-	player.global_position = Vector3(1, 0.05, 3)
+	player.global_position = Vector3(-13, 0.05, 11)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._start_fishing()

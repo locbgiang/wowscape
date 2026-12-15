@@ -22,10 +22,21 @@ func _run() -> void:
 	await _frames(15)
 	if not _check(player.health == 10 and player.attack_xp == 0 and player.bank_logs == 4, "Old saves should start combat at full health without losing progress"):
 		return
+	player.global_position = goblin.home + Vector3(0, 0.05, -5)
+	player.velocity = Vector3.ZERO
+	await _frames(15)
+	goblin.engage(player)
+	await _frames(8)
+	if not _check(goblin.walk_phase > 0.0 and goblin.model.position.y > 0.0, "A pursuing goblin should animate while moving"):
+		return
+	goblin.reset_health()
+	await _frames(15)
+	if not _check(is_zero_approx(goblin.model.position.y) and is_zero_approx(goblin.model.rotation.z), "A stopped goblin should settle back into its idle pose"):
+		return
 	player._start_combat(goblin)
 	if not _check(player.combat_target == null and goblin.health == 15, "A distant goblin should not be attacked"):
 		return
-	player.global_position = Vector3(-10, 0.05, 3.4)
+	player.global_position = goblin.home + Vector3(0, 0.05, -1.6)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._add_items("cooked_fish", 3)

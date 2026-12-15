@@ -26,7 +26,7 @@ func _run() -> void:
 		return
 	if not _check(get_nodes_in_group("goblins").size() == 3 and get_nodes_in_group("fishing_spots").size() == 2, "The starter area should contain multiple goblins and fishing spots"):
 		return
-	player.global_position = Vector3(-10, 0.05, 3.4)
+	player.global_position = goblin.home + Vector3(0, 0.05, -1.6)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._start_combat(goblin)
@@ -112,7 +112,7 @@ func _run() -> void:
 
 	goblin.respawn_time = 0.01
 	await _frames(3)
-	player.global_position = Vector3(-10, 0.05, 3.4)
+	player.global_position = goblin.home + Vector3(0, 0.05, -1.6)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._start_combat(goblin)
@@ -134,6 +134,7 @@ func _run() -> void:
 		return
 	player._close_shop()
 
+	goblin.home = Vector3(-10, 0, 5)
 	goblin.respawn_time = 0.01
 	await _frames(3)
 	player.global_position = Vector3(-10, 0.05, 3.4)
@@ -171,7 +172,7 @@ func _run() -> void:
 	if not _check(goblin.target == null and goblin.health == 15, "A goblin should disengage and heal when its leash is exceeded"):
 		return
 
-	player.global_position = Vector3(1, 0.05, -5)
+	player.global_position = Vector3(-3, 0.05, 11)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player.camera.look_at(world.get_node("FishingSpot2").global_position)
@@ -296,7 +297,7 @@ func _run() -> void:
 	await process_frame
 	if not _check(full.inventory_slots.count("raw_fish") == 1 and not is_instance_valid(partial), "Remaining loot should be collectable after freeing a slot"):
 		return
-	full.global_position = Vector3(-10, 0.05, 3.4)
+	full.global_position = full_world.get_node("Goblin").home + Vector3(0, 0.05, -1.6)
 	full.velocity = Vector3.ZERO
 	await _frames(15)
 	var training_goblin = full_world.get_node("Goblin")

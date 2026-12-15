@@ -23,13 +23,17 @@ func set_coin_amount(amount: int) -> void:
 	icon = COIN_ICON if amount > 0 else null
 	coin_count.visible = amount > 0
 	if amount > 0:
-		var display_amount := float(amount)
-		var suffixes := ["", "K", "M", "B", "T", "Qa", "Qi"]
-		var suffix := 0
-		while display_amount >= 10000.0 and suffix < suffixes.size() - 1:
-			display_amount /= 1000.0
-			suffix += 1
-		coin_count.text = "%d%s" % [floori(display_amount), suffixes[suffix]]
+		coin_count.text = format_amount(amount)
+
+
+static func format_amount(amount: int) -> String:
+	var display_amount := float(amount)
+	var suffixes := ["", "K", "M", "B", "T", "Qa", "Qi"]
+	var suffix := 0
+	while display_amount >= 10000.0 and suffix < suffixes.size() - 1:
+		display_amount /= 1000.0
+		suffix += 1
+	return "%d%s" % [floori(display_amount), suffixes[suffix]]
 
 
 func _get_drag_data(_position: Vector2) -> Variant:

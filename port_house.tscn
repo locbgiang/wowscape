@@ -1,4 +1,6 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://port_house.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="Walls"]
 albedo_color = Color(0.73, 0.66, 0.48, 1)
@@ -39,6 +41,7 @@ material = SubResource("Timber")
 size = Vector3(3.45, 0.14, 0.12)
 
 [node name="House" type="StaticBody3D"]
+script = ExtResource("1")
 
 [node name="Walls" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.2, 0)

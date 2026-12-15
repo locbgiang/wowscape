@@ -12,8 +12,10 @@ var respawn_time := 0.0
 var target: CharacterBody3D
 var attack_time := 0.0
 var returning := false
+var walk_phase := 0.0
 
 @onready var appearance: Node3D = $Appearance
+@onready var model: Node3D = $Appearance/Model
 @onready var marker: MeshInstance3D = $DefeatedMarker
 @onready var label: Label3D = $Label
 @onready var collision: CollisionShape3D = $Collision
@@ -65,6 +67,13 @@ func _physics_process(delta: float) -> void:
 	velocity.y += get_gravity().y * delta
 	move_and_slide()
 	global_position.x = minf(global_position.x, 1.4)
+	if Vector2(velocity.x, velocity.z).length_squared() > 0.01:
+		walk_phase += delta * 9.0
+		model.position.y = absf(sin(walk_phase)) * 0.045
+		model.rotation.z = sin(walk_phase) * 0.05
+	else:
+		model.position.y = move_toward(model.position.y, 0.0, delta * 0.4)
+		model.rotation.z = move_toward(model.rotation.z, 0.0, delta * 0.5)
 
 
 func _move_toward(direction: Vector3) -> void:

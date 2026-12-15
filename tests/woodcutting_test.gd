@@ -46,6 +46,8 @@ func _run() -> void:
 		return
 	if not _check(player._woodcutting_level() == 2 and player.chopping_tree == null and tree.stump.visible, "Depletion should stop chopping, show a stump, and update level"):
 		return
+	if not _check(not tree.get_node("Foliage/CrownLeft").is_visible_in_tree(), "Extra foliage should disappear with a depleted tree"):
+		return
 	player.start_chopping(tree)
 	if not _check(player.chopping_tree == null, "A depleted tree must not be chopped"):
 		return
@@ -54,6 +56,8 @@ func _run() -> void:
 	tree.respawn_time = 0.01
 	await _frames(3)
 	if not _check(tree.logs_remaining == 4 and tree.foliage.visible and not tree.stump.visible, "Tree should regrow after its timer"):
+		return
+	if not _check(tree.get_node("Foliage/CrownLeft").is_visible_in_tree(), "Extra foliage should return when the tree regrows"):
 		return
 
 	player._add_logs(22)

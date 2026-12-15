@@ -54,7 +54,7 @@ func _run() -> void:
 	if not _check(player.logs == 3 and player.firemaking_xp == 40 and get_nodes_in_group("fires").size() == 1, "A nearby fire should prevent another fire"):
 		return
 
-	player.global_position = Vector3(8, -2, 0)
+	player.global_position = Vector3(-13, -2, 18)
 	player.velocity = Vector3.ZERO
 	await _frames(5)
 	player._light_fire()

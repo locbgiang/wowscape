@@ -26,7 +26,7 @@ func _run() -> void:
 	if not _check(player.global_position.y > ground_height + 0.3, "Space should jump on land"):
 		return
 
-	player.global_position = Vector3(8, -2, 0)
+	player.global_position = Vector3(-13, -2, 18)
 	player.velocity = Vector3.ZERO
 	await _frames(5)
 	if not _check(player.swimming, "Player should enter swimming mode in the pool"):
@@ -44,7 +44,7 @@ func _run() -> void:
 	if not _check(player.global_position.y < underwater_height - 0.3, "Ctrl should dive"):
 		return
 
-	player.global_position = Vector3(8, -0.55, 0)
+	player.global_position = Vector3(-13, -0.55, 18)
 	player.velocity = Vector3.ZERO
 	await _frames(5)
 	Input.action_press("jump")
@@ -54,39 +54,39 @@ func _run() -> void:
 		return
 
 	await _frames(40)
-	player.global_position = Vector3(2.6, -0.55, 0)
+	player.global_position = Vector3(-13, -0.55, 12.6)
 	player.velocity = Vector3.ZERO
 	await _frames(5)
-	Input.action_press("move_left")
+	Input.action_press("move_forward")
 	Input.action_press("jump")
 	await _frames(45)
-	Input.action_release("move_left")
+	Input.action_release("move_forward")
 	Input.action_release("jump")
-	if not _check(player.global_position.x < 1.5 and not player.swimming, "Player should be able to jump from the pool onto land"):
+	if not _check(player.global_position.z < 11.5 and not player.swimming, "Player should be able to jump from the pool onto land"):
 		return
 
-	player.global_position = Vector3(-1, 0.05, -8)
+	player.global_position = Vector3(-8, 0.05, 9)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
-	Input.action_press("move_right")
+	Input.action_press("move_backward")
 	await _frames(80)
-	Input.action_release("move_right")
-	await _frames(3)
-	if not _check(player.global_position.x > 4.0 and player.is_on_floor() and not player.swimming, "Player should be able to walk from the shore onto the dock"):
-		return
-	Input.action_press("move_backward")
-	await _frames(30)
 	Input.action_release("move_backward")
-	if not _check(player.global_position.z < -7.2 and player.is_on_floor(), "Dock rails should keep the player from walking through them"):
+	await _frames(3)
+	if not _check(player.global_position.z > 14.0 and player.is_on_floor() and not player.swimming, "Player should be able to walk from the shore onto the dock"):
 		return
-	Input.action_press("move_backward")
+	Input.action_press("move_left")
+	await _frames(30)
+	Input.action_release("move_left")
+	if not _check(player.global_position.x > -8.8 and player.is_on_floor(), "Dock rails should keep the player from walking through them"):
+		return
+	Input.action_press("move_left")
 	Input.action_press("jump")
 	await _frames(20)
 	Input.action_release("jump")
 	await _frames(60)
-	Input.action_release("move_backward")
+	Input.action_release("move_left")
 	await _frames(10)
-	if not _check(player.global_position.z > -6.5 and player.swimming, "Player should be able to jump from the dock and swim"):
+	if not _check(player.global_position.x < -9.5 and player.swimming, "Player should be able to jump from the dock and swim"):
 		return
 
 	print("Movement tests passed.")

@@ -12,33 +12,30 @@ func _run() -> void:
 	root.add_child(world)
 	await _frames(15)
 
-	var play_area_width: float = player.side_backdrop.get_global_rect().position.x
-	var projected_center: Vector2 = player.camera.unproject_position(player.camera_pivot.global_position)
-	if not _check(absf(projected_center.x - play_area_width * 0.5) < 1.0, "The camera should center the player in the unobstructed play area"):
-		return
 	var minimap_panel: Control = world.get_node("HUD/MinimapPanel")
+	if not _check_layout(player, minimap_panel):
+		return
 	if not _check(minimap_panel.get_global_rect().end.y <= player.inventory_panel.get_global_rect().position.y and player.minimap_viewport.world_3d == root.world_3d, "The minimap should show the game world above the bag"):
 		return
 	if not _check(absf(player.minimap_camera.global_position.x - player.global_position.x) < 0.01 and absf(player.minimap_camera.global_position.z - player.global_position.z) < 0.01, "The minimap should follow the player"):
 		return
 	var original_size := root.size
-	root.size = Vector2i(1280, 720)
-	await _frames(4)
-	play_area_width = player.side_backdrop.get_global_rect().position.x
-	projected_center = player.camera.unproject_position(player.camera_pivot.global_position)
-	if not _check(absf(projected_center.x - play_area_width * 0.5) < 1.0, "The camera should stay centered when the window is resized"):
-		return
+	for window_size in [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1400, 700)]:
+		root.size = window_size
+		await _frames(4)
+		if not _check_layout(player, minimap_panel):
+			return
 	root.size = original_size
 	await _frames(4)
 	var tabs: TabContainer = player.interface_tabs
-	var names := ["Combat Options", "Skills", "Quests", "Bag", "Equipment"]
-	if not _check(tabs.get_tab_count() == names.size() and tabs.current_tab == 3, "The interface should open on the bag with five tabs"):
+	var names := ["Combat Options", "Skills", "Quests", "Bag", "Equipment", "Spells"]
+	if not _check(tabs.get_tab_count() == names.size() and tabs.current_tab == 3, "The interface should open on the bag with six tabs"):
 		return
 	for index in names.size():
 		if not _check(tabs.get_tab_title(index) == names[index], "Tabs should have the requested names and order"):
 			return
 	var tab_bar := tabs.get_tab_bar()
-	if not _check(tab_bar.get_tab_rect(4).size.x > 0 and tab_bar.get_tab_rect(4).end.x <= tab_bar.size.x, "All five tabs should fit in the interface"):
+	if not _check(tab_bar.get_tab_rect(5).size.x > 0 and tab_bar.get_tab_rect(5).end.x <= tab_bar.size.x, "All six tabs should fit in the interface"):
 		return
 
 	_click_tab(tabs, 1)
@@ -68,9 +65,50 @@ func _run() -> void:
 	_click_control(player.weapon_button)
 	if not _check(player.equipped_weapon == "" and player.inventory_slots.has("bronze_sword"), "Clicking equipped gear should return it to the bag"):
 		return
+	_click_tab(tabs, 5)
+	await process_frame
+	var schools: TabContainer = tabs.get_tab_control(5).get_node("VBox/Schools")
+	var school_names := ["Power", "Body", "Mind", "Life", "Soul"]
+	var grid: GridContainer = schools.get_node("Power/Grid")
+	var spell = grid.get_child(0)
+	if not _check(tabs.current_tab == 5 and schools.get_tab_count() == 5 and schools.current_tab == 0 and schools.get_parent().get_child_count() == 1 and schools.get_node("Power").get_child_count() == 1 and spell.is_visible_in_tree() and not player.weapon_button.is_visible_in_tree(), "Spells should open directly on the Power grid without a heading or description"):
+		return
+	var school_bar := schools.get_tab_bar()
+	if not _check(school_bar.get_tab_rect(4).size.x > 0 and school_bar.get_tab_rect(4).end.x <= school_bar.size.x, "All five school tabs should fit"):
+		return
+	if not _check(grid.columns == 4 and grid.get_child_count() == 28 and spell.spell_id == "ember" and spell.icon != null and grid.get_child(1).disabled and grid.get_global_rect().end.y <= player.inventory_panel.get_global_rect().end.y and minimap_panel.get_global_rect().end.y <= player.inventory_panel.get_global_rect().position.y, "Power should show Ember Dart in a bag-like grid that fits without overlapping the minimap"):
+		return
+	await _drag(spell, player.demo.hotbar_buttons[1])
+	if not _check(player.demo.hotbar[1] == "ember" and player.demo.hotbar_buttons[1].icon == spell.icon and player.demo.hotbar_buttons[1].text.contains("Ember"), "Dragging a spell to an empty hotbar slot should assign it"):
+		return
+	_click_control_right(player.demo.hotbar_buttons[0])
+	if not _check(player.demo.hotbar[0] == "" and player.demo.hotbar_buttons[0].icon == null, "Right-clicking a hotbar slot should clear it"):
+		return
+	await _drag(spell, player.demo.hotbar_buttons[0])
+	await _drag(spell, player.demo.hotbar_buttons[1])
+	if not _check(player.demo.hotbar[0] == "ember" and player.demo.hotbar[1] == "ember", "Dropping onto empty or occupied hotbar slots should assign the spell"):
+		return
+	var target = player.demo.hotbar_buttons[2]
+	if not _check(not target._can_drop_data(Vector2.ZERO, {"inventory": player, "slot": 0}) and not target._can_drop_data(Vector2.ZERO, {"spellbook": player.demo, "spell_id": "unknown"}), "Hotbar slots must reject inventory items and unknown spells"):
+		return
+	await _drag(grid.get_child(1), target)
+	if not _check(player.demo.hotbar[2] == "", "Empty spellbook cells must not assign spells"):
+		return
+	for index in range(1, school_names.size()):
+		if not _check(schools.get_tab_title(index) == school_names[index], "Magic schools should have the requested names and order"):
+			return
+		_click_tab(schools, index)
+		await process_frame
+		var school_grid: GridContainer = schools.get_tab_control(index).get_node("Grid")
+		if not _check(schools.current_tab == index and schools.get_tab_control(index).get_child_count() == 1 and school_grid.columns == 4 and school_grid.get_child_count() == 28 and school_grid.get_global_rect().end.y <= player.inventory_panel.get_global_rect().end.y and minimap_panel.get_global_rect().end.y <= player.inventory_panel.get_global_rect().position.y and not spell.is_visible_in_tree() and player.demo.hotbar[0] == "ember", "Other schools should show only the grid without overlapping the minimap or changing the hotbar"):
+			return
+	_click_tab(schools, 0)
+	await process_frame
+	if not _check(schools.get_tab_title(0) == "Power" and spell.is_visible_in_tree() and player.demo.hotbar[0] == "ember", "Returning to Power should preserve the spell assignment"):
+		return
 	_click_tab(tabs, 0)
 	await process_frame
-	if not _check(player.combat_weapon_label.is_visible_in_tree() and player.combat_weapon_label.text.contains("Unarmed"), "Combat Options should reflect the current weapon"):
+	if not _check(player.combat_weapon_label.is_visible_in_tree() and player.combat_weapon_label.text.contains("Unarmed"), "Combat Options should reflect the current weapon (selected: %d, first tab: %s, bar size: %s)" % [tabs.current_tab, tab_bar.get_tab_rect(0), tab_bar.size]):
 		return
 
 	player.global_position = Vector3(-10, 0.05, 0.3)
@@ -79,7 +117,7 @@ func _run() -> void:
 	if not _check(absf(player.minimap_camera.global_position.x - player.global_position.x) < 0.01 and absf(player.minimap_camera.global_position.z - player.global_position.z) < 0.01, "The minimap should follow the player after moving"):
 		return
 	player._open_bank()
-	if not _check(player.bank_panel.visible and not player.inventory_panel.visible, "Banking should hide the tab panel"):
+	if not _check(player.bank_panel.visible and not player.inventory_panel.visible and _panel_in_sidebar(player.bank_panel, player), "Banking should hide the tab panel and stay inside the sidebar"):
 		return
 	player._close_bank()
 	if not _check(player.inventory_panel.visible and tabs.current_tab == 0, "Closing the bank should restore the selected tab"):
@@ -88,7 +126,7 @@ func _run() -> void:
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._open_shop()
-	if not _check(player.shop_panel.visible and not player.inventory_panel.visible, "Shopping should hide the tab panel"):
+	if not _check(player.shop_panel.visible and not player.inventory_panel.visible and _panel_in_sidebar(player.shop_panel, player), "Shopping should hide the tab panel and stay inside the sidebar"):
 		return
 	player._close_shop()
 	if not _check(player.inventory_panel.visible and tabs.current_tab == 0, "Closing the shop should restore the selected tab"):
@@ -104,8 +142,63 @@ func _click_tab(tabs: TabContainer, index: int) -> void:
 	_click_at(bar.global_position + bar.get_tab_rect(index).get_center())
 
 
+func _check_layout(player, minimap_panel: Control) -> bool:
+	var viewport_width: float = root.get_visible_rect().size.x
+	var boundary: float = player.side_backdrop.get_global_rect().position.x
+	var projected_center: Vector2 = player.camera.unproject_position(player.camera_pivot.global_position)
+	return _check(absf(boundary - viewport_width * 0.7) < 1.0 and absf(player.side_backdrop.size.x - viewport_width * 0.3) < 1.0 and absf(projected_center.x - boundary * 0.5) < 1.0 and _panel_in_sidebar(minimap_panel, player) and _panel_in_sidebar(player.inventory_panel, player), "The game and sidebar should remain 70/30 with the camera centered and panels inside the sidebar")
+
+
+func _panel_in_sidebar(panel: Control, player) -> bool:
+	var panel_rect := panel.get_global_rect()
+	return panel_rect.position.x >= player.side_backdrop.get_global_rect().position.x and panel_rect.end.x <= root.get_visible_rect().end.x + 0.5
+
+
 func _click_control(control: Control) -> void:
 	_click_at(control.get_global_rect().get_center())
+
+
+func _click_control_right(control: Control) -> void:
+	var position := control.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_RIGHT
+		event.pressed = pressed
+		event.position = position
+		event.global_position = position
+		root.push_input(event, true)
+
+
+func _drag(source: Control, target: Control) -> void:
+	var from := source.get_global_rect().get_center()
+	var to := target.get_global_rect().get_center()
+	_motion(from)
+	_mouse_button(from, true)
+	_motion(from + Vector2(12, 0), MOUSE_BUTTON_MASK_LEFT, Vector2(12, 0))
+	await process_frame
+	_motion(to, MOUSE_BUTTON_MASK_LEFT, to - from)
+	await process_frame
+	_mouse_button(to, false)
+	await process_frame
+
+
+func _motion(position: Vector2, mask: int = 0, relative: Vector2 = Vector2.ZERO) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = position
+	event.global_position = position
+	event.relative = relative
+	event.button_mask = mask
+	root.push_input(event, true)
+
+
+func _mouse_button(position: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = position
+	event.global_position = position
+	event.pressed = pressed
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	root.push_input(event, true)
 
 
 func _click_at(position: Vector2) -> void:
