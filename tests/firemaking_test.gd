@@ -14,7 +14,7 @@ func _run() -> void:
 	legacy.set_value("progress", "woodcutting_xp", 125)
 	if not _check(legacy.save(test_path) == OK, "Could not create legacy save"):
 		return
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.save_path = test_path
 	root.add_child(world)
@@ -86,7 +86,7 @@ func _run() -> void:
 	world.queue_free()
 	await process_frame
 
-	var restored_world := preload("res://main.tscn").instantiate()
+	var restored_world := preload("res://scenes/main.tscn").instantiate()
 	var restored = restored_world.get_node("Player")
 	restored.save_path = test_path
 	root.add_child(restored_world)
@@ -100,7 +100,7 @@ func _run() -> void:
 	legacy.set_value("progress", "logs", 28)
 	if not _check(legacy.save(test_path) == OK, "Could not create full legacy save"):
 		return
-	var migrated_world := preload("res://main.tscn").instantiate()
+	var migrated_world := preload("res://scenes/main.tscn").instantiate()
 	var migrated = migrated_world.get_node("Player")
 	migrated.save_path = test_path
 	root.add_child(migrated_world)
@@ -111,7 +111,7 @@ func _run() -> void:
 		return
 	migrated_world.queue_free()
 	await process_frame
-	var migrated_again := preload("res://main.tscn").instantiate()
+	var migrated_again := preload("res://scenes/main.tscn").instantiate()
 	var migrated_player = migrated_again.get_node("Player")
 	migrated_player.save_path = test_path
 	root.add_child(migrated_again)
@@ -123,7 +123,7 @@ func _run() -> void:
 	legacy.set_value("progress", "firemaking_xp", -1)
 	if not _check(legacy.save(test_path) == OK, "Could not create invalid save"):
 		return
-	var bad_world := preload("res://main.tscn").instantiate()
+	var bad_world := preload("res://scenes/main.tscn").instantiate()
 	var bad_player = bad_world.get_node("Player")
 	bad_player.save_path = test_path
 	root.add_child(bad_world)

@@ -1,13 +1,14 @@
 import math
 import os
+import sys
 
 import bpy
 from mathutils import Vector
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUTPUT_BLEND = os.path.join(ROOT, "art", "player_character.blend")
-OUTPUT_GLB = os.path.join(ROOT, "art", "player_character.glb")
+OUTPUT_BLEND = os.path.join(ROOT, "art", "source", "wayfarer.blend")
+OUTPUT_GLB = os.path.join(ROOT, "art", "wayfarer.glb")
 OUTPUT_PREVIEW = os.path.join(ROOT, "art", "player_character_preview.png")
 
 
@@ -217,6 +218,16 @@ def create_character():
     box("TravelPouch", (0.25, -0.04, 0.68), (0.18, 0.16, 0.22), leather, "hips", 0.05)
     box("PouchFlap", (0.25, -0.135, 0.73), (0.16, 0.025, 0.08), dark_leather, "hips", 0.02)
     box("PouchClasp", (0.25, -0.153, 0.71), (0.035, 0.015, 0.035), brass, "hips", 0.008)
+    # Folded leather shoulder bag, rolled travel blanket and double keeper straps.
+    wool = material("Sunset wool", (0.48, 0.108, 0.039))
+    box("FlapBag", (-.24,.132,.815), (.285,.174,.281), leather, "hips", .047)
+    box("Fold", (-.24,.221,.87), (.29,.047,.144), dark_leather, "hips", .027)
+    for x in (-.33,-.15):
+        box("Keeper", (x,.241,.846), (.036,.02,.126), leather, "hips", .007)
+        box("Clip", (x,.254,.826), (.045,.012,.04), brass, "hips", .005)
+    smooth_sphere("Roll", (-.238,.143,.988), (.219,.087,.082), wool, "hips")
+    for x in (-.33,-.15):
+        smooth_sphere("Tie", (x,.143,.988), (.021,.089,.084), dark_leather, "hips")
     create_cloak()
     smooth_sphere("Mantle", (0, 0.06, 1.32), (0.28, 0.15, 0.065), cloak, "spine")
     box("CollarClasp", (0, -0.14, 1.32), (0.06, 0.025, 0.06), brass, "spine", 0.015)
@@ -240,72 +251,55 @@ def key_action(name, keyframes, frame_end):
 
 
 def create_animations():
-    key_action(
-        "Idle",
-        {
-            1: {"spine": (0.015, 0, 0), "head": (-0.025, 0, 0)},
-            24: {"spine": (-0.015, 0, 0), "head": (0.015, 0, 0)},
-            48: {"spine": (0.015, 0, 0), "head": (-0.025, 0, 0)},
-        },
-        48,
-    )
-    key_action(
-        "Walk",
-        {
-            1: {
-                "hips": (0.0, math.radians(3), math.radians(-2)),
-                "spine": (math.radians(3), math.radians(-3), math.radians(2)),
-                "thigh.L": (math.radians(28), 0, 0),
-                "thigh.R": (math.radians(-28), 0, 0),
-                "shin.L": (math.radians(-12), 0, 0),
-                "shin.R": (math.radians(8), 0, 0),
-                "upper_arm.L": (math.radians(-24), 0, 0),
-                "upper_arm.R": (math.radians(24), 0, 0),
-            },
-            13: {
-                "hips": (0.0, math.radians(-3), math.radians(2)),
-                "spine": (math.radians(3), math.radians(3), math.radians(-2)),
-                "thigh.L": (math.radians(-28), 0, 0),
-                "thigh.R": (math.radians(28), 0, 0),
-                "shin.L": (math.radians(8), 0, 0),
-                "shin.R": (math.radians(-12), 0, 0),
-                "upper_arm.L": (math.radians(24), 0, 0),
-                "upper_arm.R": (math.radians(-24), 0, 0),
-            },
-            25: {
-                "hips": (0.0, math.radians(3), math.radians(-2)),
-                "spine": (math.radians(3), math.radians(-3), math.radians(2)),
-                "thigh.L": (math.radians(28), 0, 0),
-                "thigh.R": (math.radians(-28), 0, 0),
-                "shin.L": (math.radians(-12), 0, 0),
-                "shin.R": (math.radians(8), 0, 0),
-                "upper_arm.L": (math.radians(-24), 0, 0),
-                "upper_arm.R": (math.radians(24), 0, 0),
-            },
-        },
-        25,
-    )
-    key_action(
-        "Chop",
-        {
-            1: {"upper_arm.R": (math.radians(-72), 0, math.radians(-20)), "forearm.R": (math.radians(-22), 0, 0)},
-            10: {"upper_arm.R": (math.radians(18), 0, math.radians(8)), "forearm.R": (math.radians(20), 0, 0)},
-            20: {"upper_arm.R": (math.radians(-72), 0, math.radians(-20)), "forearm.R": (math.radians(-22), 0, 0)},
-        },
-        20,
-    )
-    key_action(
-        "Attack",
-        {
-            1: {"spine": (0, 0, math.radians(-5)), "upper_arm.R": (math.radians(-18), 0, math.radians(-25))},
-            8: {"spine": (0, 0, math.radians(12)), "upper_arm.R": (math.radians(-72), 0, math.radians(16))},
-            16: {"spine": (0, 0, math.radians(-5)), "upper_arm.R": (math.radians(-18), 0, math.radians(-25))},
-        },
-        16,
-    )
-    for action in bpy.data.actions:
-        if action.users == 0:
-            action.use_fake_user = True
+    # Local X swings limbs, local Y twists the torso. Height is in metres.
+    def pose(lean=0, twist=0, glance=0, arms=(0, 0), elbows=(-10, -10),
+             legs=(0, 0), knees=(0, 0), lift=0, spread=0):
+        angles = {"spine": (lean, twist, 0), "head": (-lean*.65, glance-twist*.6, 0)}
+        for i, side in enumerate(("L", "R")):
+            angles["upper_arm."+side] = (arms[i], 0, (1-2*i)*spread)
+            angles["forearm."+side] = (elbows[i], 0, 0)
+            angles["thigh."+side] = (legs[i], 0, 0)
+            angles["shin."+side] = (knees[i], 0, 0)
+        return {k: tuple(map(math.radians, v)) for k, v in angles.items()}, lift
+
+    def clip(name, frames):
+        action = key_action(name, {f: p for f, (p, _) in frames.items()}, max(frames))
+        root = armature.pose.bones["root"]
+        for frame, (_, height) in frames.items():
+            root.location = (0, height, 0)
+            root.keyframe_insert("location", frame=frame, group="root")
+        root.location = (0, 0, 0)
+        return action
+
+    rest = pose(2, 3, 2, (3, -4))
+    clip("Idle", {1: rest, 28: pose(-1, 1, -5, (1, -1)), 52: pose(2, -2, -10),
+                  78: pose(-1, 0, 1, (-2, 2)), 97: rest})
+    gait = {}
+    for i in range(9):
+        phase = math.pi*i/4
+        swing = math.cos(phase)
+        gait[1+i*2] = pose(10, 9*swing, 0, (37*swing, -37*swing), (-44,-44),
+                            (-43*swing-12, 43*swing-12),
+                            (9+54*max(0, -math.sin(phase)), 9+54*max(0, math.sin(phase))),
+                            .035+.04*math.cos(phase*2))
+    clip("Walk", gait)
+    brace = pose(6, -9, 0, (-20, 3), (-34, -51))
+    clip("Attack", {1: brace, 8: pose(-5,-29,0,(-44,29),(-18,-79),spread=22),
+                    13: pose(18,25,0,(22,-89),(-25,-8)), 18: pose(21,31,0,(31,-53)),
+                    28: brace, 44: brace})
+    high = pose(-9,-14,0,(-62,-131),(-32,-31))
+    clip("Chop", {1: high, 6: high, 12: pose(28,13,0,(-17,-53)),
+                  15: pose(30,14,0,(-15,-48)), 25: high})
+    clip("Cast", {1: rest, 5: pose(-9,-15,0,(-33,-44),(-86,-92),spread=16),
+                  9: pose(7,17,0,(-80,-107)), 14: rest})
+    reach = pose(15, 0, 0, (-50,-47), (-26,-35))
+    clip("Fish", {1: reach, 28: pose(24,6,0,(-48,-50)), 38: pose(-4,-5,0,(-62,-69),(-67,-72)), 61: reach})
+    clip("Jump", {1: pose(13,4,0,(30,-72),legs=(-54,12),knees=(41,48),spread=28),
+                  15: pose(9,-6,0,(-21,15),legs=(-15,-34),knees=(26,32),spread=42)})
+    paddle = pose(33, 12, 0, (-119,25), legs=(-22,19), spread=26)
+    clip("Swim", {1:paddle, 10:pose(30,0,0,(-45,-45),spread=56),
+                  19:pose(33,-12,0,(25,-119),legs=(19,-22),spread=26),
+                  28:pose(30,0,0,(-45,-45),spread=56), 37:paddle})
 
 
 def create_preview():
@@ -375,7 +369,9 @@ create_armature()
 create_character()
 create_animations()
 armature.animation_data.action = bpy.data.actions.get("Idle")
-create_preview()
+bpy.context.scene.frame_set(1)
+if "--preview" in sys.argv:
+    create_preview()
 
 bpy.ops.object.select_all(action="DESELECT")
 armature.select_set(True)
@@ -398,4 +394,3 @@ bpy.ops.export_scene.gltf(
 )
 print(f"Created {OUTPUT_BLEND}")
 print(f"Created {OUTPUT_GLB}")
-print(f"Created {OUTPUT_PREVIEW}")

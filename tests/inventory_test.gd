@@ -15,7 +15,7 @@ func _run() -> void:
 	legacy.set_value("progress", "firemaking_xp", 0)
 	if not _check(legacy.save(test_path) == OK, "Could not create legacy save"):
 		return
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.save_path = test_path
 	root.add_child(world)
@@ -38,7 +38,7 @@ func _run() -> void:
 	world.queue_free()
 	await process_frame
 
-	var reloaded := preload("res://main.tscn").instantiate()
+	var reloaded := preload("res://scenes/main.tscn").instantiate()
 	var restored = reloaded.get_node("Player")
 	restored.save_path = test_path
 	root.add_child(reloaded)
@@ -55,12 +55,13 @@ func _run() -> void:
 	restored.global_position = Vector3(-5, 0.05, -2.5)
 	restored.velocity = Vector3.ZERO
 	await _frames(15)
+	restored.inventory_slots[1] = "axe"
 	restored.start_chopping(reloaded.get_node("Tree"))
 	restored.chop_time = 0.0
 	await _frames(2)
 	if not _check(restored.inventory_slots[0] == "log" and restored.inventory_slots[2] == "tinderbox", "Harvesting should fill an empty slot without moving other items"):
 		return
-	restored.global_position = Vector3(-10, 0.05, 0.3)
+	restored.global_position = Vector3(-10.8, 0.05, -2)
 	restored.velocity = Vector3.ZERO
 	await _frames(15)
 	restored._open_bank()
@@ -80,7 +81,7 @@ func _run() -> void:
 	invalid.set_value("progress", "inventory_slots", PackedStringArray(["invalid"]))
 	if not _check(invalid.save(test_path) == OK, "Could not create invalid save"):
 		return
-	var bad_world := preload("res://main.tscn").instantiate()
+	var bad_world := preload("res://scenes/main.tscn").instantiate()
 	var bad_player = bad_world.get_node("Player")
 	bad_player.save_path = test_path
 	root.add_child(bad_world)

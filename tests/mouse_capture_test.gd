@@ -11,7 +11,7 @@ func _run() -> void:
 		quit(0)
 		return
 
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.persistence_enabled = false
 	root.add_child(world)
@@ -64,6 +64,7 @@ func _run() -> void:
 	player.global_position = Vector3(-5, 0.05, -2.5)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
+	player._add_items("axe",1)
 	var tree: Node3D = world.get_node("Tree")
 	var target := tree.global_position + Vector3(0, 1.3, 0)
 	player.camera.look_at(target)
@@ -81,7 +82,7 @@ func _run() -> void:
 	if not _check(player.chopping_tree == tree and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Clicking an off-center tree should interact without capturing the cursor"):
 		return
 
-	player.global_position = Vector3(-10, 0.05, 0.3)
+	player.global_position = Vector3(-10.8, 0.05, -2)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._open_bank()
@@ -91,7 +92,7 @@ func _run() -> void:
 	root.push_input(cancel, true)
 	if not _check(not player.bank_panel.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Escape should close the bank and leave the cursor visible"):
 		return
-	player.global_position = Vector3(-1, 0.05, 1.3)
+	player.global_position = Vector3(0.9, 0.05, -0.36)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._open_shop()

@@ -1,0 +1,1118 @@
+[gd_scene load_steps=65 format=3]
+
+[ext_resource type="Script" path="res://art/portrait.gd" id="20_preview"]
+[ext_resource type="Script" path="res://scripts/characters/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/gameplay/tree.gd" id="2_tree"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/goblin.tscn" id="3_goblin"]
+[ext_resource type="PackedScene" path="res://scenes/world/port_house.tscn" id="4_house"]
+[ext_resource type="PackedScene" path="res://scenes/world/port_dock.tscn" id="6_dock"]
+[ext_resource type="PackedScene" path="res://art/sunwake_cast.glb" id="7_character"]
+[ext_resource type="Script" path="res://art/cast.gd" id="16_cast"]
+[ext_resource type="Shader" path="res://art/coastal_ground.gdshader" id="8_ground"]
+[ext_resource type="Shader" path="res://art/coastal_water.gdshader" id="9_water"]
+[ext_resource type="Script" path="res://scripts/world/coastal_details.gd" id="10_details"]
+[ext_resource type="Script" path="res://scripts/gameplay/demo_systems.gd" id="11_demo"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/ore_rock.tscn" id="12_ore"]
+[ext_resource type="Script" path="res://scripts/world/starter_landmarks.gd" id="13_landmarks"]
+[ext_resource type="Script" path="res://scripts/world/southern_wilds.gd" id="14_wilds"]
+[ext_resource type="Script" path="res://scripts/world/town_expansion.gd" id="15_town"]
+[ext_resource type="Shader" path="res://art/masonry.gdshader" id="17_masonry"]
+[ext_resource type="Shader" path="res://art/fishing_rings.gdshader" id="18_fishing"]
+[ext_resource type="Script" path="res://scripts/ui/map_marker.gd" id="19_marker"]
+
+[ext_resource type="Shader" path="res://art/evening.gdshader" id="21_sky"]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("21_sky")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_sky_contribution = 0.0
+ambient_light_color = Color(0.57, 0.76, 0.99, 1)
+ambient_light_energy = 0.68
+tonemap_mode = 2
+tonemap_exposure = 0.755
+fog_enabled = true
+fog_light_color = Color(0.47, 0.73, 0.88, 1)
+fog_density = 0.0044
+fog_aerial_perspective = 0.18
+fog_sun_scatter = 0.19
+glow_enabled = true
+glow_intensity = 0.49
+glow_bloom = 0.02
+fog_sky_affect = 0.2
+ssao_enabled = true
+ssao_radius = 0.85
+ssao_intensity = 1.35
+ssao_power = 1.25
+
+[sub_resource type="ShaderMaterial" id="GrassMaterial"]
+shader = ExtResource("8_ground")
+
+[sub_resource type="StandardMaterial3D" id="SandMaterial"]
+albedo_color = Color(0.57, 0.51, 0.34, 1)
+roughness = 1.0
+
+[sub_resource type="ShaderMaterial" id="WaterMaterial"]
+shader = ExtResource("9_water")
+
+[sub_resource type="BoxMesh" id="LandMesh"]
+material = SubResource("GrassMaterial")
+size = Vector3(18, 1, 24)
+
+[sub_resource type="BoxShape3D" id="LandShape"]
+size = Vector3(18, 1, 24)
+
+[sub_resource type="BoxMesh" id="BedMesh"]
+material = SubResource("SandMaterial")
+size = Vector3(20, 1, 84)
+
+[sub_resource type="BoxShape3D" id="BedShape"]
+size = Vector3(20, 1, 84)
+
+[sub_resource type="BoxMesh" id="WaterMesh"]
+material = SubResource("WaterMaterial")
+size = Vector3(20, 0.05, 84)
+
+[sub_resource type="BoxShape3D" id="WaterShape"]
+size = Vector3(20, 4.3, 84)
+
+[sub_resource type="CapsuleShape3D" id="PlayerShape"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="SideWallShape"]
+size = Vector3(1, 28, 24)
+
+[sub_resource type="BoxShape3D" id="EndWallShape"]
+size = Vector3(84, 16, 1)
+
+[sub_resource type="BoxShape3D" id="WaterEndWallShape"]
+size = Vector3(84, 28, 1)
+
+[sub_resource type="BoxShape3D" id="WaterSideWallShape"]
+size = Vector3(1, 28, 20)
+
+[sub_resource type="BoxShape3D" id="WestShortWallShape"]
+size = Vector3(1, 28, 10)
+
+[sub_resource type="StandardMaterial3D" id="BarkMaterial"]
+albedo_color = Color(0.32, 0.19, 0.09, 1)
+
+[sub_resource type="StandardMaterial3D" id="LeafMaterial"]
+albedo_color = Color(0.26, 0.55, 0.21, 1)
+
+[sub_resource type="CylinderMesh" id="TrunkMesh"]
+material = SubResource("BarkMaterial")
+top_radius = 0.32
+bottom_radius = 0.48
+height = 2.5
+
+[sub_resource type="SphereMesh" id="FoliageMesh"]
+material = SubResource("LeafMaterial")
+radius = 1.45
+height = 2.9
+radial_segments = 18
+rings = 12
+
+[sub_resource type="CylinderMesh" id="StumpMesh"]
+material = SubResource("BarkMaterial")
+top_radius = 0.4
+bottom_radius = 0.48
+height = 0.45
+
+[sub_resource type="CylinderShape3D" id="TreeShape"]
+radius = 0.48
+height = 2.5
+
+[sub_resource type="CylinderShape3D" id="StumpShape"]
+radius = 0.48
+height = 0.45
+
+[sub_resource type="StandardMaterial3D" id="ChestMaterial"]
+albedo_color = Color(0.52, 0.31, 0.11, 1)
+
+[sub_resource type="BoxMesh" id="ChestMesh"]
+material = SubResource("ChestMaterial")
+size = Vector3(1.5, 1.1, 0.9)
+
+[sub_resource type="BoxShape3D" id="ChestShape"]
+size = Vector3(1.5, 1.1, 0.9)
+
+[sub_resource type="ShaderMaterial" id="FishingMaterial"]
+shader = ExtResource("18_fishing")
+
+[sub_resource type="PlaneMesh" id="FishingMesh"]
+material = SubResource("FishingMaterial")
+size = Vector2(1.5, 1.5)
+
+[sub_resource type="SphereShape3D" id="FishingShape"]
+radius = 0.65
+
+[sub_resource type="BoxMesh" id="LampPostMesh"]
+material = SubResource("BarkMaterial")
+size = Vector3(0.16, 2.3, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="LanternMaterial"]
+albedo_color = Color(1, 0.74, 0.3, 1)
+emission_enabled = true
+emission = Color(0.85, 0.39, 0.08, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="LanternMesh"]
+material = SubResource("LanternMaterial")
+size = Vector3(0.3, 0.38, 0.3)
+
+[sub_resource type="StyleBoxFlat" id="InterfacePanel"]
+bg_color = Color(0.045, 0.112, 0.149, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.46, 0.46, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="TabSelected"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+bg_color = Color(0.085, 0.32, 0.35, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_color = Color(0.92, 0.69, 0.3, 1)
+content_margin_left = 7.0
+content_margin_top = 7.0
+content_margin_right = 7.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="TabUnselected"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+bg_color = Color(0.075, 0.16, 0.202, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.15, 0.29, 0.33, 1)
+content_margin_left = 7.0
+content_margin_top = 7.0
+content_margin_right = 7.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="CompactTabSelected"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+bg_color = Color(0.085, 0.32, 0.35, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_color = Color(0.92, 0.69, 0.3, 1)
+content_margin_left = 2.0
+content_margin_top = 7.0
+content_margin_right = 2.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="CompactTabUnselected"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+bg_color = Color(0.075, 0.16, 0.202, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.15, 0.29, 0.33, 1)
+content_margin_left = 2.0
+content_margin_top = 7.0
+content_margin_right = 2.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="CompactTabHovered"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+bg_color = Color(0.12, 0.38, 0.41, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.69, 0.3, 1)
+content_margin_left = 2.0
+content_margin_top = 7.0
+content_margin_right = 2.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="ItemNormal"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+bg_color = Color(0.079, 0.184, 0.223, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16, 0.32, 0.343, 1)
+content_margin_left = 5.0
+content_margin_top = 4.0
+content_margin_right = 5.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="ItemHover"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+bg_color = Color(0.12, 0.38, 0.41, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.69, 0.3, 1)
+content_margin_left = 5.0
+content_margin_top = 4.0
+content_margin_right = 5.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="HealthBarBackground"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+bg_color = Color(0.2, 0.065, 0.085, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.08, 0.06, 0.04, 1)
+
+[sub_resource type="StyleBoxFlat" id="HealthBarFill"]
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+bg_color = Color(0.27, 0.845, 0.57, 1)
+
+[sub_resource type="Theme" id="InterfaceTheme"]
+default_font_size = 14
+Button/colors/font_color = Color(0.92, 0.95, 0.92, 1)
+Button/colors/font_disabled_color = Color(0.52, 0.64, 0.66, 1)
+Button/styles/normal = SubResource("ItemNormal")
+Button/styles/hover = SubResource("ItemHover")
+Button/styles/pressed = SubResource("TabSelected")
+Button/styles/disabled = SubResource("ItemNormal")
+Label/colors/font_color = Color(0.92, 0.95, 0.92, 1)
+
+[node name="World" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-37, 122, 0)
+light_color = Color(1, 0.918, 0.76, 1)
+light_energy = 1.86
+directional_shadow_max_distance = 128.0
+shadow_enabled = true
+
+[node name="CoastalDetails" type="Node3D" parent="."]
+script = ExtResource("10_details")
+
+[node name="Landmarks" type="Node3D" parent="."]
+script = ExtResource("13_landmarks")
+
+[node name="Land" type="StaticBody3D" parent="."]
+position = Vector3(-7, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Land"]
+mesh = SubResource("LandMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Land"]
+shape = SubResource("LandShape")
+
+[node name="PoolBed" type="StaticBody3D" parent="."]
+position = Vector3(-2, -4.5, 22)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="PoolBed"]
+mesh = SubResource("BedMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="PoolBed"]
+shape = SubResource("BedShape")
+
+[node name="Boundaries" type="StaticBody3D" parent="."]
+
+[node name="West" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(-44.5, 1, 7)
+shape = SubResource("WestShortWallShape")
+
+[node name="East" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(40.5, 1, 0)
+shape = SubResource("SideWallShape")
+
+[node name="North" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(-2, 4, -48.5)
+shape = SubResource("EndWallShape")
+
+[node name="South" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(-2, 1, 32.5)
+shape = SubResource("WaterEndWallShape")
+
+[node name="WaterWest" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(-44.5, 1, 22)
+shape = SubResource("WaterSideWallShape")
+
+[node name="WaterEast" type="CollisionShape3D" parent="Boundaries"]
+position = Vector3(40.5, 1, 22)
+shape = SubResource("WaterSideWallShape")
+
+[node name="Water" type="Area3D" parent="."]
+position = Vector3(-2, -2, 22)
+rotation_degrees = Vector3(0, -90, 0)
+collision_layer = 0
+collision_mask = 1
+
+[node name="Collision" type="CollisionShape3D" parent="Water"]
+shape = SubResource("WaterShape")
+
+[node name="Surface" type="MeshInstance3D" parent="Water"]
+position = Vector3(0, 2.15, 0)
+mesh = SubResource("WaterMesh")
+
+[node name="TownRoad" type="Marker3D" parent="."]
+position = Vector3(-7.3, 0.015, -1.5)
+
+[node name="HouseNorth" parent="." instance=ExtResource("4_house")]
+position = Vector3(-3.35, 0, -11.16)
+rotation_degrees = Vector3(0, -65, 0)
+
+[node name="HouseHarborWest" parent="." instance=ExtResource("4_house")]
+position = Vector3(-14.7, 0, -14.06)
+rotation_degrees = Vector3(0, 14, 0)
+
+[node name="HouseHarborEast" parent="." instance=ExtResource("4_house")]
+position = Vector3(20.4, 0, 8.56)
+rotation_degrees = Vector3(0, -111, 0)
+
+[node name="HouseWestRoad" parent="." instance=ExtResource("4_house")]
+position = Vector3(-33.48, 0, -1.56)
+rotation_degrees = Vector3(0, 166, 0)
+
+[node name="HouseWestGreen" parent="." instance=ExtResource("4_house")]
+position = Vector3(-22.56, 0, 6.1)
+rotation_degrees = Vector3(0, 66, 0)
+
+[node name="Dock" parent="." instance=ExtResource("6_dock")]
+position = Vector3(-8, 0, 10)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="HarborSign" type="Label3D" parent="."]
+position = Vector3(-10.35, 1.6, 10.4)
+billboard = 1
+text = "SUNWAKE HARBOR"
+font_size = 30
+outline_size = 8
+
+[node name="LampWest" type="Node3D" parent="."]
+position = Vector3(-10.14, 0, 1.67)
+
+[node name="Post" type="MeshInstance3D" parent="LampWest"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("LampPostMesh")
+
+[node name="Lantern" type="MeshInstance3D" parent="LampWest"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("LanternMesh")
+
+[node name="Light" type="OmniLight3D" parent="LampWest"]
+position = Vector3(0, 2.35, 0)
+light_color = Color(1, 0.65, 0.3, 1)
+light_energy = 0.65
+omni_range = 4.0
+
+[node name="LampEast" type="Node3D" parent="."]
+position = Vector3(4.75, 0, 0.12)
+
+[node name="Post" type="MeshInstance3D" parent="LampEast"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("LampPostMesh")
+
+[node name="Lantern" type="MeshInstance3D" parent="LampEast"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("LanternMesh")
+
+[node name="Light" type="OmniLight3D" parent="LampEast"]
+position = Vector3(0, 2.35, 0)
+light_color = Color(1, 0.65, 0.3, 1)
+light_energy = 0.65
+omni_range = 4.0
+
+[node name="FishingSpot" type="Area3D" parent="." groups=["fishing_spots"]]
+position = Vector3(-13, 0.25, 13.2)
+metadata/species = "shrimp"
+collision_layer = 2
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="FishingSpot"]
+shape = SubResource("FishingShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="FishingSpot"]
+position = Vector3(0, -0.052, 0)
+cast_shadow = 0
+mesh = SubResource("FishingMesh")
+
+[node name="Sign" type="Label3D" parent="FishingSpot"]
+position = Vector3(0, 1.0, 0)
+billboard = 1
+text = "SHRIMP  ·  Net"
+font_size = 36
+outline_size = 8
+
+[node name="FishingSpot2" type="Area3D" parent="." groups=["fishing_spots"]]
+position = Vector3(-3, 0.25, 13.2)
+metadata/species = "herring"
+collision_layer = 2
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="FishingSpot2"]
+shape = SubResource("FishingShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="FishingSpot2"]
+position = Vector3(0, -0.052, 0)
+cast_shadow = 0
+mesh = SubResource("FishingMesh")
+
+[node name="Sign" type="Label3D" parent="FishingSpot2"]
+position = Vector3(0, 1.0, 0)
+billboard = 1
+text = "HERRING  ·  Pole + bait"
+font_size = 36
+outline_size = 8
+
+[node name="FishingSpot3" type="Area3D" parent="." groups=["fishing_spots"]]
+position = Vector3(2.75, 0.25, 13.2)
+metadata/species = "trout"
+collision_layer = 2
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="FishingSpot3"]
+shape = SubResource("FishingShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="FishingSpot3"]
+position = Vector3(0, -0.052, 0)
+cast_shadow = 0
+mesh = SubResource("FishingMesh")
+
+[node name="Sign" type="Label3D" parent="FishingSpot3"]
+position = Vector3(0, 1.0, 0)
+billboard = 1
+text = "TROUT  ·  Pole + feather"
+font_size = 36
+outline_size = 8
+
+[node name="Tree" type="StaticBody3D" parent="."]
+position = Vector3(-5, 0, -5)
+script = ExtResource("2_tree")
+
+[node name="Collision" type="CollisionShape3D" parent="Tree"]
+position = Vector3(0, 1.25, 0)
+shape = SubResource("TreeShape")
+
+[node name="StumpCollision" type="CollisionShape3D" parent="Tree"]
+position = Vector3(0, 0.225, 0)
+shape = SubResource("StumpShape")
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Foliage" type="MeshInstance3D" parent="Tree"]
+position = Vector3(0, 3.0, 0)
+mesh = SubResource("FoliageMesh")
+
+[node name="CrownLeft" type="MeshInstance3D" parent="Tree/Foliage"]
+position = Vector3(-0.75, 0.05, 0.1)
+scale = Vector3(0.62, 0.72, 0.68)
+mesh = SubResource("FoliageMesh")
+
+[node name="CrownRight" type="MeshInstance3D" parent="Tree/Foliage"]
+position = Vector3(0.75, 0.2, -0.15)
+scale = Vector3(0.65, 0.7, 0.65)
+mesh = SubResource("FoliageMesh")
+
+[node name="CrownTop" type="MeshInstance3D" parent="Tree/Foliage"]
+position = Vector3(0.1, 0.8, 0.05)
+scale = Vector3(0.7, 0.66, 0.7)
+mesh = SubResource("FoliageMesh")
+
+[node name="Stump" type="MeshInstance3D" parent="Tree"]
+visible = false
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("StumpMesh")
+
+[node name="Tree2" type="StaticBody3D" parent="."]
+position = Vector3(-14, 0, -8)
+script = ExtResource("2_tree")
+
+[node name="Collision" type="CollisionShape3D" parent="Tree2"]
+position = Vector3(0, 1.25, 0)
+shape = SubResource("TreeShape")
+
+[node name="StumpCollision" type="CollisionShape3D" parent="Tree2"]
+position = Vector3(0, 0.225, 0)
+shape = SubResource("StumpShape")
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree2"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Foliage" type="MeshInstance3D" parent="Tree2"]
+position = Vector3(0, 3.0, 0)
+mesh = SubResource("FoliageMesh")
+
+[node name="CrownLeft" type="MeshInstance3D" parent="Tree2/Foliage"]
+position = Vector3(-0.75, 0.05, 0.1)
+scale = Vector3(0.62, 0.72, 0.68)
+mesh = SubResource("FoliageMesh")
+
+[node name="CrownRight" type="MeshInstance3D" parent="Tree2/Foliage"]
+position = Vector3(0.75, 0.2, -0.15)
+scale = Vector3(0.65, 0.7, 0.65)
+mesh = SubResource("FoliageMesh")
+
+[node name="CrownTop" type="MeshInstance3D" parent="Tree2/Foliage"]
+position = Vector3(0.1, 0.8, 0.05)
+scale = Vector3(0.7, 0.66, 0.7)
+mesh = SubResource("FoliageMesh")
+
+[node name="Stump" type="MeshInstance3D" parent="Tree2"]
+visible = false
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("StumpMesh")
+
+[node name="Tree3" type="StaticBody3D" parent="."]
+position = Vector3(-14, 0, 4.5)
+script = ExtResource("2_tree")
+
+[node name="Collision" type="CollisionShape3D" parent="Tree3"]
+position = Vector3(0, 1.25, 0)
+shape = SubResource("TreeShape")
+
+[node name="StumpCollision" type="CollisionShape3D" parent="Tree3"]
+position = Vector3(0, 0.225, 0)
+shape = SubResource("StumpShape")
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree3"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Foliage" type="MeshInstance3D" parent="Tree3"]
+position = Vector3(0, 3.0, 0)
+mesh = SubResource("FoliageMesh")
+
+[node name="CrownLeft" type="MeshInstance3D" parent="Tree3/Foliage"]
+position = Vector3(-0.75, 0.05, 0.1)
+scale = Vector3(0.62, 0.72, 0.68)
+mesh = SubResource("FoliageMesh")
+
+[node name="CrownRight" type="MeshInstance3D" parent="Tree3/Foliage"]
+position = Vector3(0.75, 0.2, -0.15)
+scale = Vector3(0.65, 0.7, 0.65)
+mesh = SubResource("FoliageMesh")
+
+[node name="CrownTop" type="MeshInstance3D" parent="Tree3/Foliage"]
+position = Vector3(0.1, 0.8, 0.05)
+scale = Vector3(0.7, 0.66, 0.7)
+mesh = SubResource("FoliageMesh")
+
+[node name="Stump" type="MeshInstance3D" parent="Tree3"]
+visible = false
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("StumpMesh")
+
+[node name="NorthwestWilds" type="Node3D" parent="."]
+position = Vector3(-24, 0, 0)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("14_wilds")
+
+[node name="BankChest" type="StaticBody3D" parent="."]
+position = Vector3(-12, 0, -2)
+
+[node name="Collision" type="CollisionShape3D" parent="BankChest"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("ChestShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="BankChest"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ChestMesh")
+
+[node name="Goblin" parent="." instance=ExtResource("3_goblin")]
+position = Vector3(-75, 0, -10)
+
+[node name="Goblin2" parent="." instance=ExtResource("3_goblin")]
+position = Vector3(-79, 0, -14)
+
+[node name="Goblin3" parent="." instance=ExtResource("3_goblin")]
+position = Vector3(-79, 0, -6)
+
+[node name="CopperRock" parent="." instance=ExtResource("12_ore")]
+position = Vector3(-78, 0, -12.2)
+
+[node name="TinRock" parent="." instance=ExtResource("12_ore")]
+position = Vector3(-77, 0, -5)
+ore = "tin_ore"
+
+[node name="Shop" type="StaticBody3D" parent="."]
+position = Vector3(0.85, 0, -1.6)
+
+[node name="Collision" type="CollisionShape3D" parent="Shop"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("ChestShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Shop"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ChestMesh")
+
+[node name="MagicShop" type="StaticBody3D" parent="."]
+position = Vector3(13, 0, -4.05)
+
+[node name="Collision" type="CollisionShape3D" parent="MagicShop"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("ChestShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="MagicShop"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ChestMesh")
+
+[node name="TownExpansion" type="Node3D" parent="."]
+script = ExtResource("15_town")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(-8, 0.3, 25.5)
+script = ExtResource("1_player")
+
+[node name="DemoSystems" type="Node" parent="Player"]
+script = ExtResource("11_demo")
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("PlayerShape")
+
+[node name="Model" type="Node3D" parent="Player"]
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Character" parent="Player/Model" instance=ExtResource("7_character")]
+script = ExtResource("16_cast")
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+position = Vector3(0, 1.3, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
+rotation = Vector3(-0.045, 0, 0)
+spring_length = 5.15
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
+fov = 64.0
+current = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="CombatHealthBar" type="ProgressBar" parent="HUD"]
+visible = false
+offset_right = 90.0
+offset_bottom = 10.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("HealthBarBackground")
+theme_override_styles/fill = SubResource("HealthBarFill")
+max_value = 10.0
+value = 10.0
+show_percentage = false
+
+[node name="SideBackdrop" type="ColorRect" parent="HUD"]
+anchors_preset = 15
+anchor_left = 0.7
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 2
+color = Color(0.026, 0.061, 0.092, 1)
+
+[node name="MinimapPanel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+anchors_preset = 1
+anchor_left = 0.7
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 12.0
+offset_right = -8.0
+anchor_bottom = 1.0
+offset_bottom = -448.0
+grow_horizontal = 0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/MinimapPanel"]
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="HUD/MinimapPanel/VBox"]
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+text = "S U N W A K E     /     N ↑"
+horizontal_alignment = 1
+
+[node name="Center" type="MarginContainer" parent="HUD/MinimapPanel/VBox"]
+size_flags_vertical = 3
+
+[node name="Map" type="Control" parent="HUD/MinimapPanel/VBox/Center"]
+custom_minimum_size = Vector2(150, 150)
+mouse_filter = 2
+
+[node name="View" type="SubViewportContainer" parent="HUD/MinimapPanel/VBox/Center/Map"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="HUD/MinimapPanel/VBox/Center/Map/View"]
+handle_input_locally = false
+size = Vector2i(150, 150)
+render_target_update_mode = 4
+
+[node name="Camera3D" type="Camera3D" parent="HUD/MinimapPanel/VBox/Center/Map/View/Viewport"]
+rotation_degrees = Vector3(-90, 0, 0)
+projection = 1
+size = 32.0
+current = true
+
+[node name="Marker" type="Control" parent="HUD/MinimapPanel/VBox/Center/Map"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+pivot_offset = Vector2(3, 3)
+script = ExtResource("19_marker")
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 320.0
+offset_bottom = 130.0
+
+[node name="Margin" type="MarginContainer" parent="HUD/Panel"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Panel/Margin"]
+
+[node name="Title" type="Label" parent="HUD/Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+text = "W O W S C A P E"
+
+[node name="Controls" type="Label" parent="HUD/Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.69, 0.81, 0.82, 1)
+text = "WASD  Move     Space  Jump     Q / E  Turn"
+
+[node name="Status" type="Label" parent="HUD/Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(0.53, 0.87, 0.75, 1)
+text = "ON LAND"
+
+[node name="Health" type="Label" parent="HUD/Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(1, 0.55, 0.48, 1)
+text = "Health: 10 / 10"
+
+[node name="LevelUp" type="Label" parent="HUD/Panel/Margin/VBox"]
+visible = false
+theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
+text = "Hitpoints level 11! Max health: 11"
+autowrap_mode = 2
+custom_minimum_size = Vector2(250, 0)
+
+[node name="Message" type="Label" parent="HUD/Panel/Margin/VBox"]
+text = "WASD move   ·   Shift sprint\nSpace jump   ·   [B] Sidebar"
+autowrap_mode = 2
+custom_minimum_size = Vector2(250, 0)
+
+[node name="SaveStatus" type="Label" parent="HUD/Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.69, 0.81, 0.82, 1)
+text = "Progress saves automatically."
+autowrap_mode = 2
+custom_minimum_size = Vector2(250, 0)
+
+[node name="BankPanel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+visible = false
+anchor_left = 0.35
+anchor_right = 0.35
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -284.0
+offset_right = 284.0
+offset_top = -218.0
+offset_bottom = 218.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="HUD/BankPanel"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HUD/BankPanel/Margin"]
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="HUD/BankPanel/Margin/VBox"]
+theme_override_font_sizes/font_size = 20
+text = "TIDEWAY BANK"
+
+[node name="BankBalance" type="Label" parent="HUD/BankPanel/Margin/VBox"]
+text = "Bank: 0 logs\nInventory: 1 / 28 slots"
+
+[node name="Deposit" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Deposit all items"
+
+[node name="Withdraw" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw logs (fill inventory)"
+
+[node name="WithdrawRaw" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw raw fish"
+
+[node name="WithdrawCooked" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw cooked fish"
+
+[node name="WithdrawCoins" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw coins"
+
+[node name="WithdrawSword" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw bronze swords"
+
+[node name="WithdrawNet" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Withdraw fishing nets"
+
+[node name="Close" type="Button" parent="HUD/BankPanel/Margin/VBox"]
+text = "Close bank"
+
+[node name="InventoryPanel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+anchors_preset = 3
+anchor_left = 0.7
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -440.0
+offset_right = -8.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Tabs" type="TabContainer" parent="HUD/InventoryPanel"]
+theme_override_font_sizes/font_size = 11
+theme_override_styles/panel = SubResource("InterfacePanel")
+theme_override_styles/tab_selected = SubResource("CompactTabSelected")
+theme_override_styles/tab_unselected = SubResource("CompactTabUnselected")
+theme_override_styles/tab_hovered = SubResource("CompactTabHovered")
+theme_override_colors/font_selected_color = Color(1, 0.88, 0.52, 1)
+theme_override_colors/font_unselected_color = Color(0.75, 0.85, 0.86, 1)
+tab_alignment = 1
+
+[node name="Combat Options" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Combat Options"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="HUD/InventoryPanel/Tabs/Combat Options/VBox"]
+theme_override_font_sizes/font_size = 18
+text = "COMBAT OPTIONS"
+
+[node name="Weapon" type="Label" parent="HUD/InventoryPanel/Tabs/Combat Options/VBox"]
+text = "Weapon: unarmed"
+
+[node name="Info" type="Label" parent="HUD/InventoryPanel/Tabs/Combat Options/VBox"]
+text = "Tab cycles targets. Shift+Tab goes back.\nR starts melee. Esc clears your target.\nUse 1–3 to cast with runes."
+autowrap_mode = 2
+
+[node name="Skills" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Skills"]
+theme_override_constants/separation = 10
+
+[node name="Quests" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Quests"]
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="HUD/InventoryPanel/Tabs/Quests/VBox"]
+theme_override_font_sizes/font_size = 18
+text = "Quests"
+
+[node name="Journal" type="Label" parent="HUD/InventoryPanel/Tabs/Quests/VBox"]
+text = "No quests available."
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 13
+
+[node name="Bag" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Bag"]
+theme_override_constants/separation = 6
+
+[node name="Inventory" type="Label" parent="HUD/InventoryPanel/Tabs/Bag/VBox"]
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+text = "Inventory: 1 / 28  |  0 coins"
+
+[node name="Grid" type="GridContainer" parent="HUD/InventoryPanel/Tabs/Bag/VBox"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+columns = 4
+
+[node name="DropLogs" type="Button" parent="HUD/InventoryPanel/Tabs/Bag/VBox"]
+text = "Drop all logs"
+disabled = true
+
+[node name="Equipment" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Equipment"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="HUD/InventoryPanel/Tabs/Equipment/VBox"]
+theme_override_font_sizes/font_size = 18
+text = "EQUIPMENT"
+
+[node name="Portrait" type="SubViewportContainer" parent="HUD/InventoryPanel/Tabs/Equipment/VBox"]
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 146)
+script = ExtResource("20_preview")
+
+[node name="Hint" type="Label" parent="HUD/InventoryPanel/Tabs/Equipment/VBox"]
+text = "Drag to rotate  ·  Click gear to unequip"
+autowrap_mode = 2
+
+[node name="Weapon" type="Button" parent="HUD/InventoryPanel/Tabs/Equipment/VBox"]
+text = "Weapon: unarmed"
+disabled = true
+
+[node name="Spells" type="MarginContainer" parent="HUD/InventoryPanel/Tabs"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Spells"]
+
+[node name="Schools" type="TabContainer" parent="HUD/InventoryPanel/Tabs/Spells/VBox"]
+theme_override_font_sizes/font_size = 12
+theme_override_styles/panel = SubResource("InterfacePanel")
+theme_override_styles/tab_selected = SubResource("TabSelected")
+theme_override_styles/tab_unselected = SubResource("TabUnselected")
+theme_override_styles/tab_hovered = SubResource("ItemHover")
+theme_override_colors/font_selected_color = Color(1, 0.88, 0.52, 1)
+theme_override_colors/font_unselected_color = Color(0.75, 0.85, 0.86, 1)
+tab_alignment = 1
+
+[node name="Power" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Spells/VBox/Schools"]
+
+[node name="Body" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Spells/VBox/Schools"]
+
+[node name="Mind" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Spells/VBox/Schools"]
+
+[node name="Life" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Spells/VBox/Schools"]
+
+[node name="Soul" type="VBoxContainer" parent="HUD/InventoryPanel/Tabs/Spells/VBox/Schools"]
+
+[node name="ShopPanel" type="PanelContainer" parent="HUD"]
+theme = SubResource("InterfaceTheme")
+theme_override_styles/panel = SubResource("InterfacePanel")
+visible = false
+anchor_left = 0.35
+anchor_right = 0.35
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -284.0
+offset_right = 284.0
+offset_top = -145.0
+offset_bottom = 145.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="HUD/ShopPanel"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HUD/ShopPanel/Margin"]
+
+[node name="Title" type="Label" parent="HUD/ShopPanel/Margin/VBox"]
+theme_override_font_sizes/font_size = 20
+text = "GENERAL STORE"
+
+[node name="Balance" type="Label" parent="HUD/ShopPanel/Margin/VBox"]
+text = "Coins: 0"
+
+[node name="Sword" type="Button" parent="HUD/ShopPanel/Margin/VBox"]
+text = "Bronze sword - 10 coins"
+
+[node name="Net" type="Button" parent="HUD/ShopPanel/Margin/VBox"]
+text = "Fishing net - 5 coins"
+
+[node name="Close" type="Button" parent="HUD/ShopPanel/Margin/VBox"]
+text = "Close shop"
+

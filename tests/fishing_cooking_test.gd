@@ -15,7 +15,7 @@ func _run() -> void:
 	legacy.set_value("progress", "firemaking_xp", 40)
 	if not _check(legacy.save(test_path) == OK, "Could not create legacy save"):
 		return
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.save_path = test_path
 	root.add_child(world)
@@ -28,6 +28,10 @@ func _run() -> void:
 	player.global_position = Vector3(-13, 0.05, 11)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
+	player._start_fishing()
+	if not _check(not player.fishing, "Shrimp require a fishing net"):
+		return
+	player._add_items("fishing_net",1)
 	player.camera.look_at(world.get_node("FishingSpot").global_position)
 	await _frames(2)
 	player._interact(player.camera.unproject_position(world.get_node("FishingSpot").global_position))
@@ -71,7 +75,7 @@ func _run() -> void:
 		return
 	player._add_items("raw_fish", 1)
 	player._add_logs(1)
-	player.global_position = Vector3(-10, 0.05, 0.3)
+	player.global_position = Vector3(-10.8, 0.05, -2)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._open_bank()
@@ -103,13 +107,13 @@ func _run() -> void:
 	world.queue_free()
 	await process_frame
 
-	var reloaded := preload("res://main.tscn").instantiate()
+	var reloaded := preload("res://scenes/main.tscn").instantiate()
 	var restored = reloaded.get_node("Player")
 	restored.save_path = test_path
 	root.add_child(reloaded)
 	if not _check(not restored.saving_blocked and restored.fishing_xp == 10 and restored.cooking_xp == 30 and restored.inventory_slots.count("raw_fish") == 1 and restored.inventory_slots.count("cooked_fish") == 1 and restored.logs == 25 and restored.bank_logs == 5, "Fish, skills, logs and bank should survive reload"):
 		return
-	restored.global_position = Vector3(-10, 0.05, 0.3)
+	restored.global_position = Vector3(-10.8, 0.05, -2)
 	restored.velocity = Vector3.ZERO
 	await _frames(15)
 	restored._open_bank()
@@ -117,13 +121,13 @@ func _run() -> void:
 	reloaded.queue_free()
 	await process_frame
 
-	var bank_reload := preload("res://main.tscn").instantiate()
+	var bank_reload := preload("res://scenes/main.tscn").instantiate()
 	var banker = bank_reload.get_node("Player")
 	banker.save_path = test_path
 	root.add_child(bank_reload)
 	if not _check(banker.bank_raw_fish == 1 and banker.bank_cooked_fish == 1 and banker.bank_logs == 30 and banker.cooking_xp == 30, "Banked fish and skill XP should survive reload"):
 		return
-	banker.global_position = Vector3(-10, 0.05, 0.3)
+	banker.global_position = Vector3(-10.8, 0.05, -2)
 	banker.velocity = Vector3.ZERO
 	await _frames(15)
 	banker._open_bank()
@@ -141,7 +145,7 @@ func _run() -> void:
 	invalid.set_value("progress", "fishing_xp", -1)
 	if not _check(invalid.save(test_path) == OK, "Could not write invalid save"):
 		return
-	var bad_world := preload("res://main.tscn").instantiate()
+	var bad_world := preload("res://scenes/main.tscn").instantiate()
 	var bad_player = bad_world.get_node("Player")
 	bad_player.save_path = test_path
 	root.add_child(bad_world)

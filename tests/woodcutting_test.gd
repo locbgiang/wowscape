@@ -6,7 +6,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.persistence_enabled = false
 	root.add_child(world)
@@ -20,6 +20,10 @@ func _run() -> void:
 	player.global_position = Vector3(-5, 0.05, -2.5)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
+	player.start_chopping(tree)
+	if not _check(player.chopping_tree == null and tree.logs_remaining == 4, "An axe is required"):
+		return
+	player._add_items("axe",1)
 	player.camera.look_at(tree.global_position + Vector3(0, 1.3, 0))
 	await _frames(2)
 	player._interact(player.camera.unproject_position(tree.global_position + Vector3(0, 1.3, 0)))
@@ -60,17 +64,17 @@ func _run() -> void:
 	if not _check(tree.get_node("Foliage/CrownLeft").is_visible_in_tree(), "Extra foliage should return when the tree regrows"):
 		return
 
-	player._add_logs(22)
+	player._add_logs(21)
 	player.start_chopping(tree)
 	player.chop_time = 0.0
 	await _frames(2)
-	if not _check(player.logs == 27 and player.chopping_tree == null, "Chopping should stop when inventory becomes full"):
+	if not _check(player.logs == 26 and player.chopping_tree == null, "Chopping should stop when inventory becomes full"):
 		return
 	var remaining: int = tree.logs_remaining
 	var xp: int = player.woodcutting_xp
 	player.start_chopping(tree)
 	await _frames(3)
-	if not _check(player.logs == 27 and player.woodcutting_xp == xp and tree.logs_remaining == remaining, "A full inventory must not consume logs or award XP"):
+	if not _check(player.logs == 26 and player.woodcutting_xp == xp and tree.logs_remaining == remaining, "A full inventory must not consume logs or award XP"):
 		return
 	player.drop_button.pressed.emit()
 	if not _check(player.logs == 0 and player.woodcutting_xp == xp and player.drop_button.disabled, "Dropping logs should free inventory without losing XP"):

@@ -8,7 +8,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.save_path = test_path
 	root.add_child(world)
@@ -24,7 +24,7 @@ func _run() -> void:
 		return
 
 	var magic_shop: StaticBody3D = world.get_node("MagicShop")
-	player.global_position = Vector3(13, 0.05, -0.8)
+	player.global_position = Vector3(13, 0.05, -2.7)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._add_coins(5)
@@ -39,7 +39,7 @@ func _run() -> void:
 	demo._buy_runes()
 	if not _check(player.coins == 0 and demo.runes.air_rune == 10 and demo.runes.mind_rune == 10 and demo.runes.fire_rune == 10 and player.inventory_slots.has("air_rune"), "A rune pack should spend coins and create three stacks"):
 		return
-	player.global_position = Vector3(-1, 0.05, 1.3)
+	player.global_position = Vector3(0.9, 0.05, -0.36)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	if not _check(not player.shop_panel.visible, "The magic store should close when the player leaves its counter"):
@@ -115,6 +115,10 @@ func _run() -> void:
 	player.global_position = copper.global_position + Vector3(0, 0.05, -1.6)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
+	demo.start_mining(copper)
+	if not _check(demo.mining == null and copper.available, "Mining needs a pickaxe"):
+		return
+	player._add_items("pickaxe",1)
 	player.camera.look_at(copper.global_position + Vector3(0, 0.5, 0))
 	await _frames(2)
 	player._interact(player.camera.unproject_position(copper.global_position + Vector3(0, 0.5, 0)))
@@ -143,7 +147,8 @@ func _run() -> void:
 		return
 	var furnace = world.get_node("Landmarks/Furnace")
 	var anvil = world.get_node("Landmarks/Anvil")
-	player.global_position = Vector3(-3.5, 0.05, 0.5)
+	player.global_position = Vector3(-21.87, 0.05, -6.05)
+	player.camera_pivot.rotation.y = PI
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player.camera.look_at(furnace.global_position + Vector3(0, 0.7, 0))
@@ -158,17 +163,16 @@ func _run() -> void:
 	if not _check(player.inventory_slots.has("bronze_sword") and not player.inventory_slots.has("bronze_bar") and demo.smithing_xp == 18, "The anvil should turn a bronze bar into an equipable sword"):
 		return
 
-	player.global_position = Vector3(-10, 0.05, 0.3)
+	player.global_position = Vector3(-10.8, 0.05, -2)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._open_bank()
 	player._deposit_logs()
 	if not _check(demo.runes.air_rune == 0 and demo.bank_items.air_rune == 6 and demo.bank_items.mind_rune == 8, "Banking should preserve rune stacks"):
 		return
-	if not _check(player.bank_panel.get_global_rect().position.y >= world.get_node("HUD/MinimapPanel").get_global_rect().end.y, "The expanded bank controls should not overlap the minimap"):
+	if not _check(not player.bank_panel.get_global_rect().intersects(world.get_node("HUD/MinimapPanel").get_global_rect()), "The expanded bank controls should not overlap the minimap"):
 		return
-	demo.bank_select.select(0)
-	demo._withdraw_extra()
+	player.hud.bank_slots.air_rune.pressed.emit()
 	if not _check(demo.runes.air_rune == 6 and demo.bank_items.air_rune == 0, "Rune stacks should be withdrawable"):
 		return
 	player._close_bank()
@@ -183,7 +187,7 @@ func _run() -> void:
 	legacy.set_value("progress", "spell_hotbar", PackedStringArray(["wind", "ember", "ember"]))
 	if not _check(legacy.save(test_path) == OK, "Could not create an old spell hotbar"):
 		return
-	var restored_world := preload("res://main.tscn").instantiate()
+	var restored_world := preload("res://scenes/main.tscn").instantiate()
 	var restored = restored_world.get_node("Player")
 	restored.save_path = test_path
 	root.add_child(restored_world)
@@ -212,7 +216,7 @@ func _run() -> void:
 	if not _check(invalid.get_value("progress", "spell_hotbar") == PackedStringArray(["", "ember", "ember"]), "Migrated spell assignments should be saved without Wind Dart"):
 		return
 	invalid.set_value("progress", "spell_hotbar", PackedStringArray(["unknown", "ember", "ember"]))
-	var validator = preload("res://demo_systems.gd").new()
+	var validator = preload("res://scripts/gameplay/demo_systems.gd").new()
 	var unknown_rejected: bool = not validator.load_progress(invalid, invalid.get_value("progress", "inventory_slots"))
 	validator.free()
 	if not _check(unknown_rejected, "Unknown saved spells should still be rejected"):
@@ -223,7 +227,7 @@ func _run() -> void:
 	invalid.set_value("progress", "runes", bad_runes)
 	if not _check(invalid.save(test_path) == OK, "Could not create an invalid demo save"):
 		return
-	var bad_world := preload("res://main.tscn").instantiate()
+	var bad_world := preload("res://scenes/main.tscn").instantiate()
 	var bad = bad_world.get_node("Player")
 	bad.save_path = test_path
 	root.add_child(bad_world)

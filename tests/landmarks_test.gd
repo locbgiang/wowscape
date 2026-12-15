@@ -6,23 +6,34 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.persistence_enabled = false
 	root.add_child(world)
 	await _frames(15)
-	var town: Vector3 = player.global_position
+	var town: Vector3 = world.get_node("TownRoad").global_position
 	var dock: Node3D = world.get_node("Dock")
 	var cave_goblin: Node3D = world.get_node("Goblin")
 	if not _check(dock.global_position.z > town.z and cave_goblin.global_position.x < town.x and cave_goblin.global_position.z < town.z, "The dock must be south and the cave northwest of town"):
 		return
-	player.global_position = Vector3(-22, 0.05, 10)
+	for x in [-21.4,5.02,16.3,28.2]:
+		player.global_position = Vector3(x,0.12,9.7)
+		player.velocity = Vector3.ZERO
+		await _frames(15)
+		Input.action_press("move_backward")
+		await _frames(86)
+		Input.action_release("move_backward")
+		if not _check(player.position.z > 16 and not player.swimming and player.is_on_floor(), "Wharf must be reachable from shore at %s, got %s" % [x,player.position]):
+			return
+		Input.action_press("move_forward")
+		await _frames(117)
+		Input.action_release("move_forward")
+		if not _check(player.position.z < 11.8 and player.is_on_floor(), "Wharf must lead back to town at %s" % x):
+			return
+	player.global_position = Vector3(23,-1,20)
 	player.velocity = Vector3.ZERO
-	await _frames(15)
-	Input.action_press("move_backward")
-	await _frames(45)
-	Input.action_release("move_backward")
-	if not _check(player.global_position.z < 12.1 and player.is_on_floor(), "The land west of the harbor must not lead off the world"):
+	await _frames(12)
+	if not _check(player.swimming, "The water between the new wharves should support swimming"):
 		return
 	var expansion = world.get_node("TownExpansion")
 	if not _check(expansion.windmill_sails.size() == 2, "Both farms should have a windmill"):
@@ -40,11 +51,11 @@ func _run() -> void:
 	if not _check(player.is_on_floor() and player.global_position.x > 22, "The eastern shops and farmland must be reachable on foot"):
 		return
 
-	player.global_position = Vector3(0, 0.2, -8)
+	player.global_position = player.spawn_position
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	for waypoint in [
-		Vector2(0, -5), Vector2(0, -2.5), Vector2(-7.8, -2.5),
+		Vector2(-8, 10), Vector2(-8, 4), Vector2(-7.8, -2.5),
 		Vector2(-9, -5), Vector2(-9, -12),
 		Vector2(-9, -16), Vector2(-12.5, -19), Vector2(-13, -21),
 		Vector2(-11, -22.5), Vector2(-5.3, -23), Vector2(-3.8, -24.5),
@@ -94,6 +105,22 @@ func _run() -> void:
 			return
 	if not _check(player.is_on_floor() and player.global_position.z > 5, "The western farm must be reachable from the road"):
 		return
+	# Walk from the edge of town into each stand, then turn toward the nearest trunk.
+	player._add_items("axe",1)
+	for x in [-24.0, 6.0]:
+		player.global_position = Vector3(x,0.05,-11.3)
+		player.velocity = Vector3.ZERO
+		await _frames(10)
+		if not await _walk_to(player,Vector2(x,-14.2)):
+			return
+		var nearest: StaticBody3D
+		for tree in get_nodes_in_group("grove"):
+			if not nearest or tree.position.distance_to(player.position) < nearest.position.distance_to(player.position):
+				nearest = tree
+		player.start_chopping(nearest)
+		if not _check(player.chopping_tree == nearest, "Reach a tree from town at %s" % player.position):
+			return
+		player._stop_action("")
 	world.queue_free()
 	print("Landmark navigation tests passed.")
 	quit(0)

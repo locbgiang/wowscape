@@ -14,7 +14,7 @@ func _run() -> void:
 	legacy.set_value("progress", "woodcutting_xp", 100)
 	if not _check(legacy.save(test_path) == OK, "Could not create legacy save"):
 		return
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.save_path = test_path
 	root.add_child(world)
@@ -24,7 +24,7 @@ func _run() -> void:
 		return
 	if not _check(player.coins == 0 and player.defence_xp == 0 and player.equipped_weapon == "" and player.bank_logs == 4, "Existing saves must retain progress and start new fields empty"):
 		return
-	if not _check(get_nodes_in_group("goblins").size() == 3 and get_nodes_in_group("fishing_spots").size() == 2, "The starter area should contain multiple goblins and fishing spots"):
+	if not _check(get_nodes_in_group("goblins").size() == 3 and get_nodes_in_group("fishing_spots").size() == 3, "The starter area should contain multiple goblins and fishing spots"):
 		return
 	player.global_position = goblin.home + Vector3(0, 0.05, -1.6)
 	player.velocity = Vector3.ZERO
@@ -86,7 +86,7 @@ func _run() -> void:
 	if not _check(coin_button.coin_count.text == "10", "The coin icon should show the updated stack count"):
 		return
 
-	player.global_position = Vector3(-1, 0.05, 1.3)
+	player.global_position = Vector3(0.9, 0.05, -0.36)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player.camera.look_at(world.get_node("Shop").global_position + Vector3(0, 0.55, 0))
@@ -94,12 +94,12 @@ func _run() -> void:
 	player._interact(player.camera.unproject_position(world.get_node("Shop").global_position + Vector3(0, 0.55, 0)))
 	if not _check(player.shop_panel.visible, "Aiming at the nearby shop should open it"):
 		return
-	if not _check(not player.inventory_panel.visible and player.shop_panel.get_global_rect().end.y <= root.get_visible_rect().end.y, "The shop controls should fit without overlapping the inventory"):
+	if not _check(player.inventory_panel.visible and player.shop_panel.get_global_rect().end.x <= player.side_backdrop.position.x and player.shop_panel.get_global_rect().end.y <= root.get_visible_rect().end.y, "The shop controls should fit without overlapping the inventory"):
 		return
 	player.buy_sword_button.pressed.emit()
 	if not _check(player.coins == 0 and player.inventory_slots.count("coins") == 0 and player.inventory_slots.count("bronze_sword") == 1, "Buying a sword should spend coins and add the item"):
 		return
-	if not _check(coin_button.icon == null and not coin_button.coin_count.visible, "Spending the last coins should remove their icon and count"):
+	if not _check(coin_button.icon == player.demo.Icons.get_icon("bronze_sword") and not coin_button.coin_count.visible, "Spending the last coins should remove their icon and count"):
 		return
 	player.buy_net_button.pressed.emit()
 	if not _check(player.inventory_slots.count("fishing_net") == 0, "Buying without enough coins must not create an item"):
@@ -125,7 +125,7 @@ func _run() -> void:
 		return
 	player._pick_up_loot(get_nodes_in_group("loot")[0])
 	await process_frame
-	player.global_position = Vector3(-1, 0.05, 1.3)
+	player.global_position = Vector3(0.9, 0.05, -0.36)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._open_shop()
@@ -154,13 +154,13 @@ func _run() -> void:
 	await _frames(60)
 	if not _check(goblin.target == player and goblin.global_position.distance_to(player.global_position) < start_distance - 0.5, "An engaged goblin should pursue a fleeing player"):
 		return
-	player.global_position = Vector3(-10, 0.05, 0.3)
+	player.global_position = Vector3(-10.8, 0.05, -2)
 	player.velocity = Vector3.ZERO
 	await _frames(3)
 	player._open_bank()
 	if not _check(not player.bank_panel.visible, "The bank must not open while a goblin is pursuing"):
 		return
-	player.global_position = Vector3(-1, 0.05, 1.3)
+	player.global_position = Vector3(0.3, 0.05, -0.36)
 	player.velocity = Vector3.ZERO
 	await _frames(3)
 	player._open_shop()
@@ -175,6 +175,8 @@ func _run() -> void:
 	player.global_position = Vector3(-3, 0.05, 11)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
+	player._add_items("fishing_pole",1)
+	player._add_items("bait",1)
 	player.camera.look_at(world.get_node("FishingSpot2").global_position)
 	await _frames(2)
 	player._interact(player.camera.unproject_position(world.get_node("FishingSpot2").global_position))
@@ -184,18 +186,19 @@ func _run() -> void:
 	player.global_position = Vector3(-14, 0.05, -5.7)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
+	player._add_items("axe",1)
 	player.start_chopping(world.get_node("Tree2"))
 	player.chop_time = 0.0
 	await _frames(2)
 	if not _check(player.inventory_slots.count("log") == 1, "The additional trees should be harvestable"):
 		return
-	player.global_position = Vector3(-10, 0.05, 0.3)
+	player.global_position = Vector3(-10.8, 0.05, -2)
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player._add_coins(7)
 	player._open_bank()
 	await process_frame
-	if not _check(not player.inventory_panel.visible and player.bank_panel.get_global_rect().end.y <= root.get_visible_rect().end.y, "The bank controls should fit without overlapping the inventory"):
+	if not _check(player.inventory_panel.visible and player.bank_panel.get_global_rect().end.x <= player.side_backdrop.position.x and player.bank_panel.get_global_rect().end.y <= root.get_visible_rect().end.y, "The bank controls should fit without overlapping the inventory"):
 		return
 	player._deposit_logs()
 	if not _check(player.bank_nets == 1 and player.bank_raw_fish == 3 and player.bank_coins == 7 and player.equipped_weapon == "bronze_sword" and is_equal_approx(player._fishing_interval(), 2.0), "Banking should store carried items without removing equipped gear"):
@@ -224,7 +227,7 @@ func _run() -> void:
 	world.queue_free()
 	await process_frame
 
-	var reloaded := preload("res://main.tscn").instantiate()
+	var reloaded := preload("res://scenes/main.tscn").instantiate()
 	var restored = reloaded.get_node("Player")
 	restored.save_path = test_path
 	root.add_child(reloaded)
@@ -235,7 +238,7 @@ func _run() -> void:
 	reloaded.queue_free()
 	await process_frame
 
-	var coin_reload := preload("res://main.tscn").instantiate()
+	var coin_reload := preload("res://scenes/main.tscn").instantiate()
 	var coin_player = coin_reload.get_node("Player")
 	coin_player.save_path = test_path
 	root.add_child(coin_reload)
@@ -252,7 +255,7 @@ func _run() -> void:
 	invalid.set_value("progress", "coins", 0)
 	if not _check(invalid.save(test_path) == OK, "Could not create inconsistent coin data"):
 		return
-	var bad_world := preload("res://main.tscn").instantiate()
+	var bad_world := preload("res://scenes/main.tscn").instantiate()
 	var bad_player = bad_world.get_node("Player")
 	bad_player.save_path = test_path
 	root.add_child(bad_world)
@@ -265,14 +268,14 @@ func _run() -> void:
 	bad_world.queue_free()
 	await process_frame
 
-	var full_world := preload("res://main.tscn").instantiate()
+	var full_world := preload("res://scenes/main.tscn").instantiate()
 	var full = full_world.get_node("Player")
 	full.persistence_enabled = false
 	root.add_child(full_world)
 	await _frames(15)
 	full._add_coins(10)
 	full._add_logs(26)
-	full.global_position = Vector3(-1, 0.05, 1.3)
+	full.global_position = Vector3(0.9, 0.05, -0.36)
 	full.velocity = Vector3.ZERO
 	await _frames(15)
 	full._open_shop()
@@ -286,7 +289,7 @@ func _run() -> void:
 	full._remove_all_logs()
 	full._add_coins(5)
 	full._add_logs(25)
-	var partial = preload("res://loot.tscn").instantiate()
+	var partial = preload("res://scenes/gameplay/loot.tscn").instantiate()
 	full_world.add_child(partial)
 	partial.global_position = full.global_position + Vector3(1, 0, 0)
 	full._pick_up_loot(partial)

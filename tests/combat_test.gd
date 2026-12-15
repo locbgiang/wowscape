@@ -14,7 +14,7 @@ func _run() -> void:
 	legacy.set_value("progress", "woodcutting_xp", 100)
 	if not _check(legacy.save(test_path) == OK, "Could not create legacy save"):
 		return
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.save_path = test_path
 	root.add_child(world)
@@ -27,11 +27,11 @@ func _run() -> void:
 	await _frames(15)
 	goblin.engage(player)
 	await _frames(8)
-	if not _check(goblin.walk_phase > 0.0 and goblin.model.position.y > 0.0, "A pursuing goblin should animate while moving"):
+	if not _check(not goblin.model.animation.is_playing() and goblin.position.distance_to(goblin.home) > 0.1, "A pursuing goblin should move without animation"):
 		return
 	goblin.reset_health()
 	await _frames(15)
-	if not _check(is_zero_approx(goblin.model.position.y) and is_zero_approx(goblin.model.rotation.z), "A stopped goblin should settle back into its idle pose"):
+	if not _check(not goblin.model.animation.is_playing(), "A stopped goblin should stay still"):
 		return
 	player._start_combat(goblin)
 	if not _check(player.combat_target == null and goblin.health == 15, "A distant goblin should not be attacked"):
@@ -122,7 +122,7 @@ func _run() -> void:
 	world.queue_free()
 	await process_frame
 
-	var reloaded := preload("res://main.tscn").instantiate()
+	var reloaded := preload("res://scenes/main.tscn").instantiate()
 	var restored = reloaded.get_node("Player")
 	restored.save_path = test_path
 	root.add_child(reloaded)
@@ -132,7 +132,7 @@ func _run() -> void:
 	restored._save_progress()
 	reloaded.queue_free()
 	await process_frame
-	var damaged_world := preload("res://main.tscn").instantiate()
+	var damaged_world := preload("res://scenes/main.tscn").instantiate()
 	var damaged = damaged_world.get_node("Player")
 	damaged.save_path = test_path
 	root.add_child(damaged_world)
@@ -147,7 +147,7 @@ func _run() -> void:
 	invalid.set_value("progress", "health", 0)
 	if not _check(invalid.save(test_path) == OK, "Could not write invalid save"):
 		return
-	var bad_world := preload("res://main.tscn").instantiate()
+	var bad_world := preload("res://scenes/main.tscn").instantiate()
 	var bad_player = bad_world.get_node("Player")
 	bad_player.save_path = test_path
 	root.add_child(bad_world)

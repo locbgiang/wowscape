@@ -8,7 +8,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.save_path = test_path
 	root.add_child(world)
@@ -17,7 +17,8 @@ func _run() -> void:
 	player._open_bank()
 	if not _check(not player.bank_panel.visible, "Bank must not open from a distance"):
 		return
-	player.global_position = Vector3(-10, 0.05, 0.3)
+	player.global_position = Vector3(-10.8, 0.05, -2)
+	player.camera_pivot.rotation.y = PI/2
 	player.velocity = Vector3.ZERO
 	await _frames(15)
 	player.camera.look_at(world.get_node("BankChest").global_position + Vector3(0, 0.55, 0))
@@ -54,7 +55,7 @@ func _run() -> void:
 	world.queue_free()
 	await process_frame
 
-	var reloaded := preload("res://main.tscn").instantiate()
+	var reloaded := preload("res://scenes/main.tscn").instantiate()
 	var restored = reloaded.get_node("Player")
 	restored.save_path = test_path
 	root.add_child(reloaded)
@@ -64,7 +65,7 @@ func _run() -> void:
 	restored._drop_logs()
 	reloaded.queue_free()
 	await process_frame
-	var after_drop := preload("res://main.tscn").instantiate()
+	var after_drop := preload("res://scenes/main.tscn").instantiate()
 	var dropped = after_drop.get_node("Player")
 	dropped.save_path = test_path
 	root.add_child(after_drop)
@@ -74,6 +75,7 @@ func _run() -> void:
 	dropped.global_position = Vector3(-5, 0.05, -2.5)
 	dropped.velocity = Vector3.ZERO
 	await _frames(15)
+	dropped._add_items("axe",1)
 	dropped.start_chopping(after_drop.get_node("Tree"))
 	dropped.chop_time = 0.0
 	await _frames(2)
@@ -81,7 +83,7 @@ func _run() -> void:
 		return
 	after_drop.queue_free()
 	await process_frame
-	var after_chop := preload("res://main.tscn").instantiate()
+	var after_chop := preload("res://scenes/main.tscn").instantiate()
 	var chopped = after_chop.get_node("Player")
 	chopped.save_path = test_path
 	root.add_child(after_chop)
@@ -96,7 +98,7 @@ func _run() -> void:
 	invalid.set_value("progress", "woodcutting_xp", 125)
 	if not _check(invalid.save(test_path) == OK, "Test should write an invalid save"):
 		return
-	var bad_world := preload("res://main.tscn").instantiate()
+	var bad_world := preload("res://scenes/main.tscn").instantiate()
 	var bad_player = bad_world.get_node("Player")
 	bad_player.save_path = test_path
 	root.add_child(bad_world)

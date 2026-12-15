@@ -8,21 +8,21 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.save_path = test_path
 	root.add_child(world)
 	await _frames(15)
 	player.set_physics_process(false)
-	if not _check(player.hitpoints_label.text.contains("204 XP to level 11"), "Starting Hitpoints should show the XP needed for level 11"):
+	if not _check(player.hud.tiles.Hitpoints.tooltip_text.contains("204 XP to level 11"), "Starting Hitpoints should show the XP needed for level 11"):
 		return
 	player.hitpoints_xp = 1357
 	player._update_skills_ui()
-	if not _check(player.hitpoints_label.text.contains("1 XP to level 11"), "XP remaining should update as the player approaches a level"):
+	if not _check(player.hud.tiles.Hitpoints.tooltip_text.contains("1 XP to level 11"), "XP remaining should update as the player approaches a level"):
 		return
 	player.hitpoints_xp = 13034431
 	player._update_skills_ui()
-	if not _check(player.hitpoints_label.text.contains("Maximum level"), "Level 99 should not show a nonexistent next level"):
+	if not _check(player.hud.tiles.Hitpoints.tooltip_text.contains("Maximum level"), "Level 99 should not show a nonexistent next level"):
 		return
 
 	player.hitpoints_xp = 1154
@@ -68,7 +68,7 @@ func _run() -> void:
 	await _frames(3)
 	if not _check(player._max_health() == 11 and player.level_up_label.visible and player.level_up_label.text.contains("level 11"), "A combat level-up should show the new Hitpoints level"):
 		return
-	if not _check(player.hitpoints_label.text.contains("level 11") and not player.hitpoints_label.text.contains("XP to level 11"), "The next-level display should advance after leveling"):
+	if not _check(player.hud.tiles.Hitpoints.tooltip_text.contains("level 11") and not player.hud.tiles.Hitpoints.tooltip_text.contains("XP to level 11"), "The next-level display should advance after leveling"):
 		return
 	player.message_label.text = "Another combat message."
 	if not _check(player.level_up_label.visible, "Combat messages should not replace the level-up notice"):

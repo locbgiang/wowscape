@@ -15,14 +15,14 @@ func _run() -> void:
 	legacy.set_value("progress", "health", 7)
 	if not _check(legacy.save(test_path) == OK, "Could not create an old save"):
 		return
-	var world := preload("res://main.tscn").instantiate()
+	var world := preload("res://scenes/main.tscn").instantiate()
 	var player = world.get_node("Player")
 	player.save_path = test_path
 	root.add_child(world)
 	await _frames(15)
 	if not _check(player.health == 7 and player.hitpoints_xp == 1154 and player._max_health() == 10 and not player.saving_blocked, "Old saves should retain health and begin at level 10 Hitpoints"):
 		return
-	if not _check(not player.combat_health_bar.visible and player.hitpoints_label.text.contains("level 10"), "The health bar should be hidden outside combat and Hitpoints should be listed in Skills"):
+	if not _check(not player.combat_health_bar.visible and player.hud.tiles.Hitpoints.tooltip_text.contains("level 10"), "The health bar should be hidden outside combat and Hitpoints should be listed in Skills"):
 		return
 	player.global_position = world.get_node("Goblin").home + Vector3(0, 0.05, -1.6)
 	player.velocity = Vector3.ZERO
@@ -64,7 +64,7 @@ func _run() -> void:
 	world.queue_free()
 	await process_frame
 
-	var reloaded := preload("res://main.tscn").instantiate()
+	var reloaded := preload("res://scenes/main.tscn").instantiate()
 	var restored = reloaded.get_node("Player")
 	restored.save_path = test_path
 	root.add_child(reloaded)
@@ -85,7 +85,7 @@ func _run() -> void:
 	restored.health = 7
 	restored._award_hitpoints_xp(1)
 	restored._update_skills_ui()
-	if not _check(restored._max_health() == 11 and restored.health == 8 and restored.hitpoints_label.text.contains("level 11"), "Leveling Hitpoints should increase maximum and current health by one"):
+	if not _check(restored._max_health() == 11 and restored.health == 8 and restored.hud.tiles.Hitpoints.tooltip_text.contains("level 11"), "Leveling Hitpoints should increase maximum and current health by one"):
 		return
 	restored._add_items("cooked_fish", 1)
 	restored._eat_fish(restored.inventory_slots.find("cooked_fish"))
@@ -95,7 +95,7 @@ func _run() -> void:
 	reloaded.queue_free()
 	await process_frame
 
-	var higher_world := preload("res://main.tscn").instantiate()
+	var higher_world := preload("res://scenes/main.tscn").instantiate()
 	var higher = higher_world.get_node("Player")
 	higher.save_path = test_path
 	root.add_child(higher_world)
@@ -121,7 +121,7 @@ func _run() -> void:
 	invalid.set_value("progress", "hitpoints_xp_remainder", 3)
 	if not _check(invalid.save(test_path) == OK, "Could not create an invalid save"):
 		return
-	var bad_world := preload("res://main.tscn").instantiate()
+	var bad_world := preload("res://scenes/main.tscn").instantiate()
 	var bad = bad_world.get_node("Player")
 	bad.save_path = test_path
 	root.add_child(bad_world)
